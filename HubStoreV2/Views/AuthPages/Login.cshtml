@@ -1,0 +1,222 @@
+@{
+    ViewData["Title"] = "تسجيل الدخول";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HubStore ERP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/auth.css" />
+</head>
+<body>
+    <div class="auth-wrapper">
+        <!-- Dashboard Illustration Panel -->
+        <div class="auth-side">
+            <div class="floating-bubbles">
+                <div class="bubble" style="width: 300px; height: 300px; top: -100px; left: -100px;"></div>
+                <div class="bubble" style="width: 200px; height: 200px; bottom: 10%; right: -50px;"></div>
+                <div class="bubble" style="width: 150px; height: 150px; top: 20%; right: 10%;"></div>
+            </div>
+            
+            <div class="auth-side-content">
+                <div class="auth-side-logo">
+                    <i class="fas fa-cubes"></i>
+                </div>
+                <h1 class="auth-side-title">HubStore ERP</h1>
+                <p class="auth-side-text">نظام متطور لإدارة الموارد، يساعدك على تنمية أعمالك بكل سهولة وذكاء. تحكم شامل في المخزون، المبيعات، والتقارير في منصة واحدة.</p>
+            </div>
+        </div>
+
+        <!-- Login Form Panel -->
+        <div class="auth-form-panel">
+            <div class="form-container">
+                <div class="auth-header">
+                    <h2>تسجيل الدخول</h2>
+                    <p>أهلاً بك مجدداً! يرجى إدخال بياناتك للمتابعة.</p>
+                </div>
+
+                <div id="alertContainer"></div>
+
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="email">البريد الإلكتروني</label>
+                        <div class="input-container">
+                            <input type="email" id="email" class="form-control" placeholder="admin@hubstore.com" required autofocus>
+                            <i class="fas fa-envelope input-icon"></i>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">كلمة المرور</label>
+                        <div class="input-container">
+                            <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+                            <i class="fas fa-lock input-icon"></i>
+                            <i class="fas fa-eye password-toggle-icon" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #94a3b8;" id="togglePassword" onclick="togglePasswordVisibility()"></i>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input type="checkbox" id="rememberMe" class="form-check-input">
+                            <label class="form-check-label" for="rememberMe" style="font-size: 0.9rem; color: #64748b;">تذكرني</label>
+                        </div>
+                        <a href="/AuthPages/ForgotPassword" style="font-size: 0.9rem; color: var(--primary); font-weight: 600; text-decoration: none;">نسيت كلمة المرور؟</a>
+                    </div>
+
+                    <button type="submit" class="btn-primary">
+                        <span id="loginButtonText">دخول للمنصة</span>
+                        <i class="fas fa-arrow-left" id="loginIcon"></i>
+                        <span class="spinner-border spinner-border-sm" id="loginSpinner" style="display: none;"></span>
+                    </button>
+                </form>
+
+                <div class="divider">
+                    <span>أو الدخول السريع</span>
+                </div>
+
+                <div class="form-group">
+                    <div class="input-container">
+                        <input type="password" id="pinCode" class="form-control text-center" placeholder="رمز PIN" maxlength="4" style="letter-spacing: 8px; font-weight: 700;">
+                        <i class="fas fa-key input-icon"></i>
+                    </div>
+                    <button type="button" class="btn-primary mt-3" style="background: white; color: var(--dark); border: 2.5px solid #e2e8f0; box-shadow: none;" onclick="loginWithPin()">
+                        <span id="pinButtonText">دخول بالرمز</span>
+                        <span class="spinner-border spinner-border-sm" id="pinSpinner" style="display: none;"></span>
+                    </button>
+                </div>
+
+                <div class="auth-footer">
+                    <p>ليس لديك حساب؟ <a href="/AuthPages/Register">أنشئ حساباً جديداً</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#loginForm').on('submit', function(e) {
+                e.preventDefault();
+                login();
+            });
+
+            $('#pinCode').on('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+
+            $('#pinCode').on('keypress', function(e) {
+                if (e.which === 13) {
+                    loginWithPin();
+                }
+            });
+        });
+
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleIcon = document.getElementById('togglePassword');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        async function login() {
+            const email = $('#email').val().trim();
+            const password = $('#password').val();
+            const rememberMe = $('#rememberMe').is(':checked');
+
+            if (!email || !password) {
+                showAlert('الرجاء إدخال البريد الإلكتروني وكلمة المرور', 'danger');
+                return;
+            }
+
+            setLoading('login', true);
+
+            try {
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, rememberMe })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.succeeded) {
+                    showAlert('تم تسجيل الدخول بنجاح!', 'success');
+                    setTimeout(() => window.location.href = '/Home/Index', 1000);
+                } else {
+                    showAlert(result.message || 'فشل تسجيل الدخول', 'danger');
+                }
+            } catch (error) {
+                showAlert('حدث خطأ في الاتصال', 'danger');
+            } finally {
+                setLoading('login', false);
+            }
+        }
+
+        async function loginWithPin() {
+            const pinCode = $('#pinCode').val().trim();
+            if (!pinCode || pinCode.length !== 4) {
+                showAlert('الرجاء إدخال رمز مكون من 4 أرقام', 'danger');
+                return;
+            }
+
+            setLoading('pin', true);
+
+            try {
+                const response = await fetch('/api/auth/login-with-pin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pinCode })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.succeeded) {
+                    showAlert('تم تسجيل الدخول بنجاح!', 'success');
+                    setTimeout(() => window.location.href = '/Home/Index', 1000);
+                } else {
+                    showAlert(result.message || 'رمز PIN غير صحيح', 'danger');
+                }
+            } catch (error) {
+                showAlert('حدث خطأ في الاتصال', 'danger');
+            } finally {
+                setLoading('pin', false);
+            }
+        }
+
+        function setLoading(type, isLoading) {
+            if (type === 'login') {
+                $('#loginSpinner').toggle(isLoading);
+                $('#loginIcon').toggle(!isLoading);
+                $('#loginForm button').prop('disabled', isLoading);
+            } else if (type === 'pin') {
+                $('#pinSpinner').toggle(isLoading);
+                $('.btn-primary.mt-3').prop('disabled', isLoading);
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertHtml = `
+                <div class="alert alert-${type} d-flex align-items-center" style="border-radius: 12px; font-weight: 600;">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2 ml-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            $('#alertContainer').html(alertHtml);
+            setTimeout(() => $('.alert').fadeOut(300), 4000);
+        }
+    </script>
+</body>
+</html>

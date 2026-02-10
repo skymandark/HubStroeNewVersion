@@ -1,0 +1,1180 @@
+@{
+    ViewData["Title"] = "كشف حركة الصنف";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --primary-color: #4f46e5;
+        --primary-light: #6366f1;
+        --accent-color: #818cf8;
+        --accent-dark: #4f46e5;
+        --accent-light: #c7d2fe;
+        --success-color: #86efac;
+        --danger-color: #fca5a5;
+        --warning-color: #fcd34d;
+        --info-color: #a5f3fc;
+        --border-color: #e5e7eb;
+        --bg-light: #f9fafb;
+        --bg-lighter: #fafbfc;
+        --text-primary: #374151;
+        --text-secondary: #9ca3af;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.03);
+        --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.05);
+        --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.06);
+        --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: #ddd #f9fafb;
+    }
+
+    *::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    *::-webkit-scrollbar-track {
+        background: #f9fafb;
+        border-radius: 10px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+        background: #ddd;
+        border-radius: 10px;
+    }
+
+    *::-webkit-scrollbar-thumb:hover {
+        background: #bbb;
+    }
+
+    body {
+        background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    .main-container {
+        padding: 32px 20px;
+        min-height: 100vh;
+    }
+
+    /* =========================
+       HEADER SECTION
+       ========================= */
+    .page-header {
+        margin-bottom: 40px;
+        animation: slideInDown 0.6s ease-out;
+    }
+
+    .page-header h1 {
+        color: #5b5f7d;
+        font-size: 2.5rem;
+        font-weight: 800;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+    }
+
+    .page-header p {
+        color: #999;
+        font-size: 1rem;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    /* =========================
+       SEARCH CARD
+       ========================= */
+    .search-card {
+        background: white;
+        border-radius: 16px;
+        padding: 32px;
+        margin-bottom: 32px;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border-color);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        animation: slideInUp 0.6s ease-out 0.1s both;
+    }
+
+    .search-card:hover {
+        box-shadow: var(--shadow-xl);
+        transform: translateY(-2px);
+    }
+
+    .search-card h5 {
+        color: #5b5f7d;
+        font-weight: 700;
+        margin-bottom: 10px;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .search-card .card-subtitle {
+        color: #999;
+        font-size: 0.95rem;
+        margin-bottom: 30px;
+        font-weight: 500;
+        line-height: 1.6;
+    }
+
+    .search-form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .search-form-group label {
+        color: #555;
+        font-weight: 600;
+        margin-bottom: 10px;
+        font-size: 0.95rem;
+        display: block;
+        position: relative;
+    }
+
+    .form-control {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 12px 16px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+        background: white;
+        color: #555;
+        font-family: inherit;
+    }
+
+    .form-control::placeholder {
+        color: #ccc;
+    }
+
+    .form-control:focus {
+        border-color: #818cf8;
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.08);
+        background: white;
+    }
+
+    .form-control:disabled {
+        background: #f9fafb;
+        color: var(--text-secondary);
+        cursor: not-allowed;
+    }
+
+    .input-group {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .input-group-append {
+        position: absolute;
+        right: 2px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
+    }
+
+    .input-group .form-control {
+        padding-right: 45px;
+    }
+
+    .input-group-append .btn {
+        background: none;
+        border: none;
+        color: #aaa;
+        cursor: pointer;
+        padding: 8px 12px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .input-group-append .btn:hover {
+        color: #818cf8;
+        background: #f9fafb;
+    }
+
+    .form-text {
+        color: #aaa;
+        font-size: 0.85rem;
+        margin-top: 6px;
+        display: block;
+        font-weight: 500;
+    }
+
+    /* =========================
+       BUTTONS
+       ========================= */
+    .btn-primary {
+        background: linear-gradient(135deg, #818cf8 0%, #6366f1 100%);
+        border: none;
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 12px rgba(129, 140, 248, 0.2);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(129, 140, 248, 0.25);
+        background: linear-gradient(135deg, #a5b4fc 0%, #818cf8 100%);
+    }
+
+    .btn-primary:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #86efac 0%, #4ade80 100%);
+        border: none;
+        border-radius: 8px;
+        padding: 12px 24px;
+        font-weight: 600;
+        color: white;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 12px rgba(132, 204, 22, 0.2);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.95rem;
+        white-space: nowrap;
+    }
+
+    .btn-success:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(132, 204, 22, 0.25);
+        background: linear-gradient(135deg, #bbf7d0 0%, #86efac 100%);
+    }
+
+    .btn-success:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* =========================
+       BUTTONS GROUP
+       ========================= */
+    .btn-group {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .btn-group .btn {
+        flex: 1;
+        min-width: 140px;
+    }
+
+    /* =========================
+       SUMMARY CARD
+       ========================= */
+    .summary-card {
+        background: white;
+        border-radius: 16px;
+        padding: 28px;
+        margin-bottom: 32px;
+        border: 1px solid var(--border-color);
+        box-shadow: var(--shadow-lg);
+        animation: slideInUp 0.6s ease-out 0.2s both;
+    }
+
+    .summary-card h6 {
+        color: #5b5f7d;
+        font-weight: 700;
+        margin-bottom: 24px;
+        font-size: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .summary-content {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 20px;
+    }
+
+    .summary-item {
+        padding: 16px;
+        background: #fafbfc;
+        border-radius: 8px;
+        border-left: 4px solid #818cf8;
+        transition: all 0.3s ease;
+    }
+
+    .summary-item:hover {
+        background: #f3f4f6;
+        transform: translateY(-2px);
+    }
+
+    .summary-item-label {
+        color: #999;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .summary-item-value {
+        color: #5b5f7d;
+        font-size: 1.25rem;
+        font-weight: 700;
+        font-family: 'Courier New', monospace;
+    }
+
+    /* =========================
+       RESULTS CARD
+       ========================= */
+    .results-card {
+        background: white;
+        border-radius: 16px;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border-color);
+        overflow: hidden;
+        animation: slideInUp 0.6s ease-out 0.3s both;
+    }
+
+    .card-header-custom {
+        background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+        color: #5b5f7d;
+        padding: 24px 32px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .card-header-custom h6 {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .card-body-custom {
+        padding: 0;
+        position: relative;
+        background: white;
+        min-height: 400px;
+    }
+
+    #transactionsGrid {
+        width: 100%;
+        background: white;
+    }
+
+    /* =========================
+       LOADING SPINNER
+       ========================= */
+    .loading-spinner {
+        display: none;
+        text-align: center;
+        padding: 60px 40px;
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    .loading-spinner.active {
+        display: block;
+    }
+
+    .spinner {
+        width: 50px;
+        height: 50px;
+        margin: 0 auto 20px;
+        position: relative;
+    }
+
+    .spinner::after {
+        content: '';
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 3px solid #e5e7eb;
+        border-color: #818cf8 transparent #818cf8 transparent;
+        animation: spinner-rotation 1.2s linear infinite;
+    }
+
+    @keyframes spinner-rotation {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .loading-spinner p {
+        color: #999;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    /* =========================
+       DEVEXTREME GRID STYLING
+       ========================= */
+    .dx-datagrid {
+        border-radius: 0 0 16px 16px;
+        overflow: visible;
+        border: none;
+        width: 100%;
+    }
+
+    .dx-datagrid-container {
+        width: 100%;
+        min-height: 400px;
+    }
+
+    .dx-datagrid-headers {
+        background: linear-gradient(to right, #f9fafb, #f3f4f6);
+        color: #5b5f7d;
+        font-weight: 600;
+        border-bottom: 1px solid #e5e7eb;
+        padding: 12px 8px;
+    }
+
+    .dx-datagrid-header-panel {
+        background: white;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .dx-datagrid-rows {
+        background: white;
+    }
+
+    .dx-datagrid-rows .dx-row {
+        border-bottom-color: #f3f4f6;
+        min-height: 50px;
+        display: table-row;
+    }
+
+    .dx-datagrid-rows .dx-data-row {
+        background: white;
+    }
+
+    .dx-datagrid-rows .dx-data-row:hover {
+        background: #fafbfc !important;
+    }
+
+    .dx-datagrid-rowsview {
+        background: white;
+    }
+
+    .dx-datagrid-viewport {
+        background: white;
+    }
+
+    .dx-datagrid-pager {
+        background: white;
+        border-top: 1px solid #e5e7eb;
+        padding: 16px;
+    }
+
+    .dx-datagrid-pager-container {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .dx-datagrid-grouping-header {
+        background: linear-gradient(to right, #f9fafb, #f3f4f6);
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .dx-page-indexes {
+        display: flex;
+        gap: 5px;
+    }
+
+    .dx-page-indexes .dx-page:not(.dx-selection) {
+        background: #f9fafb;
+        color: #5b5f7d;
+        border: 1px solid #e5e7eb;
+        padding: 6px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    .dx-page-indexes .dx-page:not(.dx-selection):hover {
+        background: #f3f4f6;
+    }
+
+    .dx-page-indexes .dx-page.dx-selection {
+        background: #818cf8;
+        color: white;
+        border: 1px solid #818cf8;
+        padding: 6px 10px;
+        border-radius: 6px;
+    }
+
+    .dx-dropdownmenu-button {
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background: white;
+        color: #999;
+        padding: 6px 10px;
+    }
+
+    .dx-button {
+        border-radius: 6px;
+        padding: 6px 12px;
+    }
+
+    .dx-button:not(.dx-state-disabled) {
+        background: white;
+        border: 1px solid #e5e7eb;
+        color: #5b5f7d;
+    }
+
+    .dx-button:not(.dx-state-disabled):hover {
+        background: #f9fafb;
+        border-color: #818cf8;
+        color: #818cf8;
+    }
+
+    .dx-datagrid-cell {
+        padding: 12px 8px;
+        border-right: 1px solid #e5e7eb;
+        text-align: right;
+    }
+
+    .dx-datagrid-cell-dx-button {
+        padding: 4px;
+    }
+
+    .dx-datagrid-header-cell {
+        padding: 12px 8px;
+        text-align: right;
+    }
+
+    .dx-select-checkbox {
+        margin: 0 auto;
+    }
+
+    .dx-checkbox-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* =========================
+       ANIMATIONS
+       ========================= */
+    @keyframes slideInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    /* =========================
+       RESPONSIVE DESIGN
+       ========================= */
+    @media (max-width: 1200px) {
+        .summary-content {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 768px) {
+        .main-container {
+            padding: 20px 12px;
+        }
+
+        .page-header h1 {
+            font-size: 2rem;
+        }
+
+        .search-card {
+            padding: 20px;
+        }
+
+        .summary-content {
+            grid-template-columns: 1fr;
+        }
+
+        .btn-group {
+            flex-direction: column;
+        }
+
+        .btn-group .btn {
+            width: 100%;
+        }
+
+        .results-card .card-header-custom {
+            padding: 16px 20px;
+        }
+
+        .dx-datagrid {
+            font-size: 0.85rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .page-header h1 {
+            font-size: 1.5rem;
+        }
+
+        .search-card {
+            padding: 16px;
+        }
+
+        .card-header-custom {
+            padding: 16px;
+        }
+    }
+
+    /* =========================
+       ALERTS
+       ========================= */
+    .alert {
+        padding: 16px 20px;
+        border-radius: 8px;
+        border-left: 4px solid;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .alert-info {
+        background: #eff6ff;
+        border-color: #818cf8;
+        color: #5b5f7d;
+    }
+
+    .alert-danger {
+        background: #fef2f2;
+        border-color: #ef4444;
+        color: #991b1b;
+    }
+
+    .alert-success {
+        background: #f0fdf4;
+        border-color: #10b981;
+        color: #065f46;
+    }
+
+    .alert i {
+        font-size: 1.2rem;
+    }
+
+    .ui-autocomplete {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+        max-height: 300px;
+        overflow-y: auto;
+        z-index: 1000;
+        margin-top: 4px;
+    }
+
+    .ui-autocomplete .ui-menu-item {
+        padding: 0;
+    }
+
+    .ui-menu-item > div {
+        padding: 12px 16px;
+        border-bottom: 1px solid #f3f4f6;
+        cursor: pointer;
+        color: #555;
+        font-size: 0.95rem;
+    }
+
+    .ui-menu-item > div:last-child {
+        border-bottom: none;
+    }
+
+    .ui-menu-item > div:hover,
+    .ui-menu-item > div.ui-state-hover {
+        background: #f9fafb;
+        color: #818cf8;
+    }
+
+    .ui-menu-item > div.ui-state-active {
+        background: #818cf8;
+        color: white;
+    }
+</style>
+
+<div class="main-container">
+    <!-- Header Section -->
+    <div class="page-header">
+        <h1>📊 كشف حركة الصنف</h1>
+        <p>تتبع شامل لحركات الأصناف والأرصدة في المخازن</p>
+    </div>
+
+    <!-- Search Card -->
+    <div class="search-card">
+        <h5>🔍 البحث عن حركات الصنف</h5>
+        <p class="card-subtitle">قم بملء البيانات أدناه للبحث عن حركات الصنف والحصول على تقرير مفصل</p>
+
+        <form id="searchForm">
+            <div class="row g-3">
+                <!-- Item Search -->
+                <div class="col-lg-3">
+                    <div class="search-form-group">
+                        <label for="itemSearch">الصنف</label>
+                        <div class="input-group">
+                            <input type="text" id="itemSearch" class="form-control" placeholder="ابحث برقم أو اسم الصنف...">
+                            <input type="hidden" id="itemId" name="itemId" required>
+                            <div class="input-group-append">
+                                <button type="button" class="btn" id="clearItem">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <span class="form-text">اكتب رقم الصنف أو اسمه</span>
+                    </div>
+                </div>
+
+                <!-- Branch Search -->
+                <div class="col-lg-3">
+                    <div class="search-form-group">
+                        <label for="branchSearch">المخزن</label>
+                        <div class="input-group">
+                            <input type="text" id="branchSearch" class="form-control" placeholder="ابحث برقم أو اسم المخزن...">
+                            <input type="hidden" id="branchId" name="branchId" required>
+                            <div class="input-group-append">
+                                <button type="button" class="btn" id="clearBranch">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <span class="form-text">اختر المخزن المطلوب</span>
+                    </div>
+                </div>
+
+                <!-- From Date -->
+                <div class="col-lg-3">
+                    <div class="search-form-group">
+                        <label for="fromDate">من تاريخ</label>
+                        <input type="date" id="fromDate" name="fromDate" class="form-control" required>
+                        <span class="form-text">تاريخ البداية</span>
+                    </div>
+                </div>
+
+                <!-- To Date -->
+                <div class="col-lg-3">
+                    <div class="search-form-group">
+                        <label for="toDate">إلى تاريخ</label>
+                        <input type="date" id="toDate" name="toDate" class="form-control" required>
+                        <span class="form-text">تاريخ النهاية</span>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="col-12">
+                    <div class="btn-group">
+                        <button type="button" id="searchBtn" class="btn btn-primary">
+                            <i class="fas fa-search"></i> بحث
+                        </button>
+                        <button type="button" id="printBtn" class="btn btn-success" disabled>
+                            <i class="fas fa-print"></i> طباعة التقرير
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div id="summaryInfo" class="summary-card" style="display: none;">
+        <h6>📈 معلومات التقرير</h6>
+        <div class="summary-content">
+            <div class="summary-item">
+                <span class="summary-item-label">الصنف</span>
+                <span class="summary-item-value" id="summaryItem">-</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-item-label">المخزن</span>
+                <span class="summary-item-value" id="summaryBranch">-</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-item-label">الرصيد الافتتاحي</span>
+                <span class="summary-item-value" id="summaryOpeningBalance">0.00</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-item-label">الرصيد النهائي</span>
+                <span class="summary-item-value" id="summaryClosingBalance">0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="results-card" id="resultsCard" style="display: none;">
+        <div class="card-header-custom">
+            <h6>
+                <i class="fas fa-table"></i>
+                تفاصيل الحركات
+            </h6>
+        </div>
+        <div class="card-body-custom">
+            <div class="loading-spinner" id="loadingSpinner">
+                <div class="spinner"></div>
+                <p>جاري تحميل البيانات...</p>
+            </div>
+            <div id="transactionsGrid"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // Set default dates
+            var today = new Date();
+            var firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+            
+            $('#fromDate').val(firstDay.toISOString().split('T')[0]);
+            $('#toDate').val(today.toISOString().split('T')[0]);
+
+            // Initialize autocomplete for items
+            $('#itemSearch').autocomplete({
+                source: function(request, response) {
+                    $.get('/ItemSheet/GetItemName', { term: request.term }, function(data) {
+                        response($.map(data, function(item) {
+                            return {
+                                label: item.itemCode + ' - ' + item.itemName,
+                                value: item.itemName,
+                                id: item.itemId,
+                                code: item.itemCode
+                            };
+                        }));
+                    });
+                },
+                select: function(event, ui) {
+                    $('#itemId').val(ui.item.id);
+                    $('#itemSearch').val(ui.item.label);
+                    return false;
+                },
+                minLength: 2
+            });
+
+            // Initialize autocomplete for branches
+            $('#branchSearch').autocomplete({
+                source: function(request, response) {
+                    $.get('/ItemSheet/GetBranchName', { term: request.term }, function(data) {
+                        response($.map(data, function(branch) {
+                            return {
+                                label: branch.code + ' - ' + branch.name,
+                                value: branch.name,
+                                id: branch.branchId,
+                                code: branch.code
+                            };
+                        }));
+                    });
+                },
+                select: function(event, ui) {
+                    $('#branchId').val(ui.item.id);
+                    $('#branchSearch').val(ui.item.label);
+                    return false;
+                },
+                minLength: 2
+            });
+
+            // Clear buttons
+            $('#clearItem').click(function() {
+                $('#itemSearch').val('');
+                $('#itemId').val('');
+            });
+
+            $('#clearBranch').click(function() {
+                $('#branchSearch').val('');
+                $('#branchId').val('');
+            });
+
+            // Search button
+            $('#searchBtn').click(function() {
+                // Validate form
+                if (!$('#searchForm')[0].checkValidity()) {
+                    alert('الرجاء ملء جميع الحقول المطلوبة');
+                    $('#searchForm')[0].reportValidity();
+                    return;
+                }
+
+                var itemId = $('#itemId').val();
+                var branchId = $('#branchId').val();
+                var fromDate = $('#fromDate').val();
+                var toDate = $('#toDate').val();
+
+                if (!itemId || !branchId) {
+                    alert('الرجاء اختيار صنف ومخزن من القائمة المنسدلة');
+                    return;
+                }
+
+                // Show loading
+                $('#loadingSpinner').addClass('active');
+                $('#transactionsGrid').hide();
+                $('#resultsCard').hide();
+
+                // Get opening balance
+                $.ajax({
+                    url: '/ItemSheet/GetItemOpenBalance',
+                    type: 'GET',
+                    data: {
+                        itemId: itemId,
+                        branchId: branchId,
+                        fromDate: fromDate
+                    },
+                    success: function(data) {
+                        if (data && data.success) {
+                            $('#summaryOpeningBalance').text(data.data.toFixed(2));
+                        }
+                    },
+                    error: function(error) {
+                        console.error('Error getting opening balance:', error);
+                    }
+                });
+
+                // Update summary info
+                $('#summaryItem').text($('#itemSearch').val());
+                $('#summaryBranch').text($('#branchSearch').val());
+                $('#summaryInfo').show();
+
+                // Load transactions
+                loadTransactions();
+            });
+
+            // Print button
+            $('#printBtn').click(function() {
+                var itemId = $('#itemId').val();
+                var branchId = $('#branchId').val();
+                var fromDate = $('#fromDate').val();
+                var toDate = $('#toDate').val();
+
+                var url = '/ItemSheet/Details?itemId=' + itemId + '&branchId=' + branchId + 
+                         '&fromDate=' + fromDate + '&toDate=' + toDate;
+                window.open(url, '_blank');
+            });
+
+            function loadTransactions() {
+                var itemId = $('#itemId').val();
+                var branchId = $('#branchId').val();
+                var fromDate = $('#fromDate').val();
+                var toDate = $('#toDate').val();
+
+                $.ajax({
+                    url: '/ItemSheet/GetTransactions',
+                    type: 'GET',
+                    data: {
+                        itemId: itemId,
+                        branchId: branchId,
+                        fromDate: fromDate,
+                        toDate: toDate
+                    },
+                    success: function(data) {
+                        console.log('Response Data:', data);
+                        
+                        // Hide loading
+                        $('#loadingSpinner').removeClass('active');
+
+                        if (data && data.success) {
+                            console.log('Items Count:', data.data ? data.data.length : 0);
+                            
+                            if (!data.data || data.data.length === 0) {
+                                // No data found
+                                $('#transactionsGrid').empty().html(
+                                    '<div class="alert alert-info" style="margin: 20px; text-align: center;">' +
+                                    '<i class="fas fa-info-circle"></i> لا توجد حركات في الفترة المحددة' +
+                                    '</div>'
+                                );
+                                $('#transactionsGrid').show();
+                                $('#resultsCard').show();
+                                $('#printBtn').prop('disabled', true);
+                                return;
+                            }
+
+                            // Clear previous grid if exists
+                            $('#transactionsGrid').empty();
+                            
+                            $('#transactionsGrid').dxDataGrid({
+                                dataSource: data.data,
+                                columns: [
+                                    { 
+                                        dataField: 'docDate', 
+                                        caption: 'التاريخ', 
+                                        dataType: 'date', 
+                                        format: 'yyyy-MM-dd',
+                                        width: '10%'
+                                    },
+                                    { 
+                                        dataField: 'transactionType', 
+                                        caption: 'نوع الحركة',
+                                        width: '12%'
+                                    },
+                                    { 
+                                        dataField: 'baseId', 
+                                        caption: 'رقم الحركة',
+                                        width: '10%'
+                                    },
+                                    { 
+                                        dataField: 'remarks', 
+                                        caption: 'البيان',
+                                        width: '15%'
+                                    },
+                                    { 
+                                        dataField: 'inQuantity', 
+                                        caption: 'كمية واردة',
+                                        format: { type: 'fixedPoint', precision: 2 },
+                                        width: '12%',
+                                        cellTemplate: function(container, options) {
+                                            var value = options.value || 0;
+                                            if (value > 0) {
+                                                container.css('color', '#10b981');
+                                                container.css('font-weight', '600');
+                                                container.text(value.toFixed(2));
+                                            } else {
+                                                container.text('-');
+                                            }
+                                        }
+                                    },
+                                    { 
+                                        dataField: 'outQuantity', 
+                                        caption: 'كمية منصرفة',
+                                        format: { type: 'fixedPoint', precision: 2 },
+                                        width: '12%',
+                                        cellTemplate: function(container, options) {
+                                            var value = options.value || 0;
+                                            if (value > 0) {
+                                                container.css('color', '#ef4444');
+                                                container.css('font-weight', '600');
+                                                container.text(value.toFixed(2));
+                                            } else {
+                                                container.text('-');
+                                            }
+                                        }
+                                    },
+                                    { 
+                                        dataField: 'balance', 
+                                        caption: 'الرصيد',
+                                        format: { type: 'fixedPoint', precision: 2 },
+                                        width: '10%',
+                                        cellTemplate: function(container, options) {
+                                            var value = options.value || 0;
+                                            container.css('color', '#5b5f7d');
+                                            container.css('font-weight', '700');
+                                            container.text(value.toFixed(2));
+                                        }
+                                    },
+                                    { 
+                                        dataField: 'price', 
+                                        caption: 'السعر', 
+                                        format: { type: 'fixedPoint', precision: 2 },
+                                        width: '10%'
+                                    },
+                                    { 
+                                        dataField: 'itemPackageName', 
+                                        caption: 'الوحدة',
+                                        width: '8%'
+                                    },
+                                    { 
+                                        dataField: 'userData', 
+                                        caption: 'المستخدم',
+                                        width: '10%'
+                                    },
+                                    { 
+                                        dataField: 'entryDate', 
+                                        caption: 'تاريخ الإدخال', 
+                                        dataType: 'date', 
+                                        format: 'yyyy-MM-dd HH:mm',
+                                        width: '15%'
+                                    }
+                                ],
+                                paging: {
+                                    pageSize: 20
+                                },
+                                pager: {
+                                    showPageSizeSelector: true,
+                                    allowedPageSizes: [10, 20, 30, 50, 100],
+                                    showInfo: true,
+                                    showNavigationButtons: true
+                                },
+                                showRowLines: true,
+                                showBorders: true,
+                                filterRow: {
+                                    visible: true,
+                                    applyFilter: 'auto'
+                                },
+                                headerFilter: {
+                                    visible: true
+                                },
+                                columnAutoWidth: false,
+                                allowColumnResizing: true,
+                                rtlEnabled: true,
+                                wordWrapEnabled: true,
+                                rowAlternationEnabled: true,
+                                onContentReady: function(e) {
+                                    if (data.data.length > 0) {
+                                        var lastBalance = data.data[data.data.length - 1].balance;
+                                        $('#summaryClosingBalance').text(lastBalance.toFixed(2));
+                                    } else {
+                                        $('#summaryClosingBalance').text('0.00');
+                                    }
+                                },
+                                onRowPrepared: function(e) {
+                                    if (e.rowType === 'data') {
+                                        $(e.rowElement).css('background-color', 'transparent');
+                                    }
+                                }
+                            });
+
+                            $('#transactionsGrid').show();
+                            $('#resultsCard').show();
+                            $('#printBtn').prop('disabled', false);
+                        } else {
+                            console.log('Error:', data.message);
+                            $('#transactionsGrid').empty().html(
+                                '<div class="alert alert-danger" style="margin: 20px;">' +
+                                '<i class="fas fa-exclamation-triangle"></i> ' + (data.message || 'حدث خطأ في جلب البيانات') +
+                                '</div>'
+                            );
+                            $('#transactionsGrid').show();
+                            $('#resultsCard').show();
+                            $('#printBtn').prop('disabled', true);
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('AJAX Error:', error);
+                        console.error('Response:', xhr.responseText);
+                        $('#loadingSpinner').removeClass('active');
+                        alert('حدث خطأ في جلب البيانات. تحقق من الـ Console للتفاصيل.');
+                    }
+                });
+            }
+        });
+    </script>
+}

@@ -1,0 +1,1091 @@
+@model Core.ViewModels.StockInReturnVm
+@{
+    ViewData["Title"] = (Model?.StockInReturnHeaderId ?? 0) > 0 ? "تعديل طلب إرجاع" : "إضافة طلب إرجاع جديد";
+    var isReadOnly = (Model?.IsDimmed ?? 0) == 1;
+}
+
+<style>
+    .card-elegant {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        background: #fff;
+        margin-bottom: 20px;
+    }
+
+    .section-header {
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px 8px 0 0;
+        margin: -1px -1px 20px -1px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 8px;
+    }
+
+    .btn-save {
+        background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 8px;
+        transition: all 0.3s;
+    }
+
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+        color: white;
+    }
+
+    .btn-temp {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+        color: white;
+        border: none;
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+    .btn-cancel {
+        background: #e2e8f0;
+        color: #475569;
+        border: none;
+        padding: 12px 30px;
+        font-weight: 600;
+        border-radius: 8px;
+    }
+
+    .totals-card {
+        background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+        border: 2px solid #fca5a5;
+        border-radius: 12px;
+        padding: 20px;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #fca5a5;
+    }
+
+    .total-row:last-child {
+        border-bottom: none;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: #991b1b;
+    }
+
+    .supplier-info {
+        background: #fef3c7;
+        border: 2px solid #fbbf24;
+        border-radius: 8px;
+        padding: 15px;
+        margin-top: 10px;
+    }
+
+    .process-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-left: 10px;
+    }
+
+    .badge-return { background: #fee2e2; color: #991b1b; border: 2px solid #fca5a5; }
+    .badge-po { background: #dbeafe; color: #1e40af; border: 2px solid #93c5fd; }
+    .badge-stockin { background: #dcfce7; color: #15803d; border: 2px solid #bbf7d0; }
+
+    .upload-area {
+        border: 2px dashed #cbd5e1;
+        border-radius: 8px;
+        padding: 20px;
+        text-align: center;
+        background: #f8fafc;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .upload-area:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+    }
+
+    .photo-item {
+        position: relative;
+        margin-bottom: 15px;
+    }
+
+    .photo-item img {
+        width: 100%;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 8px;
+        border: 2px solid #e2e8f0;
+    }
+
+    .photo-item .delete-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        background: #ef4444;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        cursor: pointer;
+    }
+
+    .photo-item .delete-btn:hover {
+        background: #dc2626;
+    }
+
+    .info-box {
+        background: #fef3c7;
+        border-left: 4px solid #f59e0b;
+        padding: 12px 15px;
+        border-radius: 6px;
+        margin-bottom: 15px;
+    }
+
+    .info-box i {
+        color: #f59e0b;
+        margin-left: 8px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="fas fa-undo-alt me-2"></i>@ViewData["Title"]</h2>
+            <div class="mt-2">
+                <span class="process-badge badge-stockin"><i class="fas fa-warehouse me-1"></i>1. إذن استلام</span>
+                <i class="fas fa-arrow-left mx-2 text-muted"></i>
+                <span class="process-badge badge-return"><i class="fas fa-undo me-1"></i>2. إرجاع للمورد</span>
+            </div>
+            <p class="text-muted mt-2 mb-0">
+                <i class="fas fa-info-circle me-1"></i>
+                يتم إرجاع الأصناف من إذن الاستلام إلى المورد
+            </p>
+        </div>
+        <a href="@Url.Action("Index", "StockInReturnRequest")" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-right me-2"></i>رجوع للقائمة
+        </a>
+    </div>
+
+    <form id="stockInReturnForm">
+        <input type="hidden" id="stockInReturnHeaderId" value="@(Model?.StockInReturnHeaderId ?? 0)" />
+        <input type="hidden" id="isDimmed" value="@(Model?.IsDimmed ?? 0)" />
+
+        @if (Model?.StockInReturnHeaderId > 0)
+        {
+            <div class="info-box">
+                <i class="fas fa-info-circle"></i>
+                <strong>رقم الإرجاع:</strong> @(Model.BaseId ?? 0) |
+                <strong>تاريخ الإنشاء:</strong> @DateTime.Now.ToString("dd/MM/yyyy") |
+                <strong>الحالة:</strong> @(Model.StatusName ?? "مسودة")
+            </div>
+        }
+
+        <!-- معلومات أساسية -->
+        <div class="card card-elegant">
+            <div class="section-header">
+                <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>معلومات أساسية</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">تاريخ المستند <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="docDate" 
+                                   value="@((Model?.DocDate ?? DateTime.Now).ToString("yyyy-MM-dd"))" 
+                                   @(isReadOnly ? "readonly" : "") required />
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">الفرع <span class="text-danger">*</span></label>
+                            <select class="form-select" id="branchId" @(isReadOnly ? "disabled" : "") required>
+                                <option value="">اختر الفرع</option>
+                                @foreach (var branch in Model.BranchList)
+                                {
+                                    var selected = branch.BranchId == Model.BranchId ? "selected" : "";
+                                    <option value="@branch.BranchId" selected="@selected">
+                                        @branch.Name_Arab
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">المورد <span class="text-danger">*</span></label>
+                            <div id="supplierLookup"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label class="form-label">سبب الإرجاع <span class="text-danger">*</span></label>
+                            <select class="form-select" id="returnReasonId" @(isReadOnly ? "disabled" : "") required>
+                                <option value="">اختر السبب</option>
+                                @foreach (var reason in Model.ReturnReasonsList)
+                                {
+                                    var selected = reason.ReturnReasonId == Model.ReturnReasonId ? "selected" : "";
+                                    <option value="@reason.ReturnReasonId" selected="@selected">
+                                        @reason.NameArab
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">أمر الشراء</label>
+                            <select class="form-select" id="purchaseOrderHeaderId" @(isReadOnly ? "disabled" : "")>
+                                <option value="">اختر أمر الشراء</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">المرجع</label>
+                            <input type="text" class="form-control" id="reference" 
+                                   value="@(Model?.Reference ?? "")" @(isReadOnly ? "readonly" : "") 
+                                   placeholder="رقم مرجعي اختياري" />
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label class="form-label">الحالة</label>
+                            <select class="form-select" id="status" @(isReadOnly ? "disabled" : "")>
+                                @{
+                                    var status0Selected = Model.Status == 0 ? "selected" : "";
+                                    var status1Selected = Model.Status == 1 ? "selected" : "";
+                                    var status2Selected = Model.Status == 2 ? "selected" : "";
+                                }
+                                <option value="0" selected="@status0Selected">مسودة</option>
+                                <option value="1" selected="@status1Selected">قيد المراجعة</option>
+                                <option value="2" selected="@status2Selected">تمت الموافقة</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label class="form-label">ملاحظات الإرجاع</label>
+                            <textarea class="form-control" id="returnNotes" rows="2" 
+                                      @(isReadOnly ? "readonly" : "") 
+                                      placeholder="أضف أي ملاحظات حول عملية الإرجاع..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model?.SupplierName))
+                {
+                    <div class="supplier-info">
+                        <strong><i class="fas fa-truck me-2"></i>المورد:</strong> @Model.SupplierName
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- جدول الأصناف -->
+        <div class="card card-elegant">
+            <div class="section-header">
+                <h5 class="mb-0"><i class="fas fa-boxes me-2"></i>الأصناف المراد إرجاعها</h5>
+            </div>
+            <div class="card-body">
+                @if (!isReadOnly)
+                {
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <button type="button" class="btn btn-success me-2" id="loadItemsBtn" disabled>
+                                <i class="fas fa-download me-2"></i>تحميل الأصناف المستلمة
+                            </button>
+                            <button type="button" class="btn btn-info" id="addItemBtn">
+                                <i class="fas fa-plus me-2"></i>إضافة صنف يدوياً
+                            </button>
+                        </div>
+                    </div>
+                }
+
+                <div id="itemsGrid"></div>
+            </div>
+        </div>
+
+        <!-- صور المستندات -->
+        @if (!isReadOnly)
+        {
+            <div class="card card-elegant">
+                <div class="section-header">
+                    <h5 class="mb-0"><i class="fas fa-camera me-2"></i>صور المستندات</h5>
+                </div>
+                <div class="card-body">
+                    <div class="upload-area" id="uploadArea" onclick="$('#fileInput').click()">
+                        <input type="file" id="fileInput" multiple accept="image/*,.pdf" style="display:none;" />
+                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                        <p class="mb-2"><strong>اضغط لرفع الملفات</strong></p>
+                        <p class="text-muted mb-0">يمكنك رفع صور (JPG, PNG) أو ملفات PDF</p>
+                    </div>
+                    <div id="photosList" class="mt-3 row"></div>
+                </div>
+            </div>
+        }
+
+        <!-- الإجماليات -->
+        <div class="row">
+            <div class="col-md-8"></div>
+            <div class="col-md-4">
+                <div class="totals-card">
+                    <div class="total-row">
+                        <span>إجمالي القيمة:</span>
+                        <strong id="totalValue">0.00</strong>
+                    </div>
+                    <div class="total-row">
+                        <span>إجمالي الخصم:</span>
+                        <strong id="totalDiscount">0.00</strong>
+                    </div>
+                    <div class="total-row">
+                        <span>قيمة الضريبة (15%):</span>
+                        <strong id="vatValue">0.00</strong>
+                    </div>
+                    <div class="total-row">
+                        <span>صافي القيمة:</span>
+                        <strong id="netValue">0.00</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الأزرار -->
+        <div class="text-center mt-4 mb-4">
+            @if (!isReadOnly)
+            {
+                <button type="submit" class="btn btn-save me-2">
+                    <i class="fas fa-save me-2"></i>حفظ نهائي
+                </button>
+                <button type="button" class="btn btn-temp me-2" onclick="saveTempData()">
+                    <i class="fas fa-clock me-2"></i>حفظ مؤقت
+                </button>
+                <a href="@Url.Action("Index", "StockInReturnRequest")" class="btn btn-cancel">
+                    <i class="fas fa-times me-2"></i>إلغاء
+                </a>
+            }
+            else
+            {
+                @if ((Model?.Status ?? 0) == 0)
+                {
+                    <button type="button" class="btn btn-warning me-2" onclick="approveReturn()">
+                        <i class="fas fa-check me-2"></i>الموافقة
+                    </button>
+                }
+                @if ((Model?.Status ?? 0) == 2 && !(Model?.IsClosed ?? false))
+                {
+                    <button type="button" class="btn btn-info me-2" onclick="completeReturn()">
+                        <i class="fas fa-check-double me-2"></i>استكمال الإرجاع
+                    </button>
+                }
+                @if ((Model?.Status ?? 0) == 2 && !(Model?.Claimed ?? false))
+                {
+                    <button type="button" class="btn btn-danger me-2" onclick="claimReturn()">
+                        <i class="fas fa-exclamation-triangle me-2"></i>مطالبة بالتعويض
+                    </button>
+                }
+                <a href="@Url.Action("Index", "StockInReturnRequest")" class="btn btn-cancel">
+                    <i class="fas fa-arrow-right me-2"></i>رجوع
+                </a>
+            }
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        let itemsDataSource = [];
+        const isReadOnly = @(isReadOnly ? "true" : "false");
+        const VAT_PERCENT = 0.15;
+        let uploadedFiles = [];
+        let currentSupplierId = @(Model?.SupplierId ?? 0);
+
+        $(document).ready(function() {
+            // Initialize Supplier Lookup with DevExtreme
+            initializeSupplierLookup();
+
+            // Load purchase orders when supplier changes
+            $(document).on('supplierChanged', function(e, supplierId) {
+                if (supplierId) {
+                    loadPurchaseOrders(supplierId);
+                    $('#loadItemsBtn').prop('disabled', false);
+                } else {
+                    $('#purchaseOrderHeaderId').html('<option value="">اختر أمر الشراء</option>');
+                    $('#loadItemsBtn').prop('disabled', true);
+                }
+            });
+
+            // Load items button
+            $('#loadItemsBtn').on('click', function() {
+                const poId = $('#purchaseOrderHeaderId').val();
+                if (!poId) {
+                    DevExpress.ui.notify('يجب اختيار أمر الشراء أولاً', 'warning', 2000);
+                    return;
+                }
+                loadReceivedItems(poId);
+            });
+
+            // Add item manually button
+            $('#addItemBtn').on('click', function() {
+                const grid = $('#itemsGrid').dxDataGrid('instance');
+                grid.addRow();
+            });
+
+            // File upload handler
+            $('#fileInput').on('change', function(e) {
+                handleFileUpload(e.target.files);
+            });
+
+            // Initialize items grid
+            initializeItemsGrid();
+
+            // Load existing data if editing
+            @if (Model.StockInReturnHeaderId > 0)
+            {
+                <text>
+                loadExistingData();
+                </text>
+            }
+
+            // Form submit
+            $('#stockInReturnForm').on('submit', function(e) {
+                e.preventDefault();
+                saveStockInReturn();
+            });
+
+            // Configure DevExtreme RTL
+            DevExpress.config({ rtlEnabled: true });
+        });
+
+        function initializeSupplierLookup() {
+            $("#supplierLookup").dxSelectBox({
+                dataSource: {
+                    load: function(loadOptions) {
+                        return $.getJSON('@Url.Action("GetSupplierName", "StockInReturnRequest")', {
+                            term: loadOptions.searchValue || ''
+                        });
+                    }
+                },
+                displayExpr: "text",
+                valueExpr: "id",
+                searchEnabled: true,
+                searchMode: "contains",
+                searchExpr: "text",
+                placeholder: "ابحث عن المورد...",
+                rtlEnabled: true,
+                value: currentSupplierId,
+                disabled: isReadOnly,
+                onValueChanged: function(e) {
+                    if (e.value) {
+                        currentSupplierId = e.value;
+                        $(document).trigger('supplierChanged', [e.value]);
+                        
+                        // Load supplier info
+                        $.getJSON('@Url.Action("GetSupplierId", "StockInReturnRequest")', { id: e.value })
+                            .done(function(supplier) {
+                                if (supplier) {
+                                    $('.supplier-info').html(`
+                                        <strong><i class="fas fa-truck me-2"></i>المورد:</strong> ${supplier.text}
+                                    `).show();
+                                }
+                            });
+                    }
+                }
+            });
+        }
+
+        function loadPurchaseOrders(supplierId) {
+            $.ajax({
+                url: '@Url.Action("ReadPo", "StockInReturnRequest")',
+                data: { supplierId: supplierId },
+                success: function(data) {
+                    const select = $('#purchaseOrderHeaderId');
+                    select.html('<option value="">اختر أمر الشراء</option>');
+                    data.forEach(po => {
+                        select.append(`<option value="${po.PurchaseOrderHeaderId}">${po.OrderNumber} - ${po.DocDate}</option>`);
+                    });
+                }
+            });
+        }
+
+        function loadReceivedItems(poId) {
+            $.ajax({
+                url: '@Url.Action("ReadSoDetail", "StockInReturnRequest")',
+                data: { purchaseOrderHeaderId: poId },
+                success: function(data) {
+                    itemsDataSource = data.map((item, index) => ({
+                        Serial: index + 1,
+                        ItemId: item.ItemId,
+                        ItemName: item.ItemName,
+                        ItemPackageId: item.ItemPackageId,
+                        PackageName: item.PackageName,
+                        QuantityReceived: item.AvailableQuantity,
+                        ReturnQuantity: 0,
+                        Price: item.Price,
+                        DiscountPercent: item.DiscountPercent,
+                        AddedDiscountPercent: item.AddedDiscountPercent,
+                        TotalValue: 0,
+                        DiscountValue: 0,
+                        AddedDiscountValue: 0,
+                        VatValue: 0,
+                        NetValue: 0,
+                        TotalPrice: 0,
+                        ExpireDate: item.ExpireDate,
+                        BatchNumber: item.BatchNumber,
+                        StockInDetailId: item.StockInDetailId,
+                        StockInHeaderId: item.StockInHeaderId,
+                        NoVAT: item.NoVAT
+                    }));
+                    
+                    $('#itemsGrid').dxDataGrid('instance').option('dataSource', itemsDataSource);
+                }
+            });
+        }
+
+        function initializeItemsGrid() {
+            $('#itemsGrid').dxDataGrid({
+                dataSource: itemsDataSource,
+                keyExpr: 'Serial',
+                showBorders: true,
+                showRowLines: true,
+                showColumnLines: true,
+                rowAlternationEnabled: true,
+                rtlEnabled: true,
+                editing: {
+                    mode: 'cell',
+                    allowUpdating: !isReadOnly,
+                    allowDeleting: !isReadOnly,
+                    allowAdding: !isReadOnly
+                },
+                columns: [
+                    { 
+                        dataField: 'Serial', 
+                        caption: 'م', 
+                        width: 50, 
+                        allowEditing: false,
+                        calculateCellValue: function(rowData) {
+                            const grid = $('#itemsGrid').dxDataGrid('instance');
+                            const items = grid.option('dataSource');
+                            return items.indexOf(rowData) + 1;
+                        }
+                    },
+                    { 
+                        dataField: 'ItemName', 
+                        caption: 'الصنف', 
+                        width: 250, 
+                        allowEditing: false 
+                    },
+                    { 
+                        dataField: 'PackageName', 
+                        caption: 'الوحدة', 
+                        width: 100, 
+                        allowEditing: false 
+                    },
+                    { 
+                        dataField: 'QuantityReceived', 
+                        caption: 'الكمية المتاحة', 
+                        dataType: 'number',
+                        format: '#,##0.00',
+                        width: 120,
+                        allowEditing: false,
+                        cellTemplate: function(container, options) {
+                            $('<div>')
+                                .addClass('text-primary fw-bold')
+                                .text((options.value || 0).toFixed(2))
+                                .appendTo(container);
+                        }
+                    },
+                    { 
+                        dataField: 'ReturnQuantity', 
+                        caption: 'كمية الإرجاع *', 
+                        dataType: 'number',
+                        format: '#,##0.00',
+                        width: 120,
+                        editorOptions: { min: 0 },
+                        setCellValue: function(rowData, value) {
+                            rowData.ReturnQuantity = value;
+                            calculateRowTotals(rowData);
+                        },
+                        cellTemplate: function(container, options) {
+                            const value = options.value || 0;
+                            const available = options.data.QuantityReceived || 0;
+                            const className = value > available ? 'text-danger fw-bold' : 'text-success fw-bold';
+                            $('<div>')
+                                .addClass(className)
+                                .text(value.toFixed(2))
+                                .appendTo(container);
+                        }
+                    },
+                    { 
+                        dataField: 'BonusQuantity', 
+                        caption: 'كمية البونص', 
+                        dataType: 'number',
+                        format: '#,##0.00',
+                        width: 110,
+                        editorOptions: { min: 0 },
+                        visible: true
+                    },
+                    { 
+                        dataField: 'Price', 
+                        caption: 'السعر', 
+                        dataType: 'number',
+                        format: '#,##0.00',
+                        width: 100,
+                        allowEditing: false
+                    },
+                    { 
+                        dataField: 'ConsumerPrice', 
+                        caption: 'سعر المستهلك', 
+                        dataType: 'number',
+                        format: '#,##0.00',
+                        width: 120,
+                        allowEditing: false,
+                        visible: false
+                    },
+                    { 
+                        dataField: 'TotalValue', 
+                        caption: 'إجمالي القيمة', 
+                        dataType: 'number',
+                        format: '#,##0.00',
+                        width: 120,
+                        allowEditing: false
+                    },
+                    { 
+                        dataField: 'DiscountPercent', 
+                        caption: 'نسبة الخصم %', 
+                        dataType: 'number',
+                        format: '#,##0.00',
+                        width: 110,
+                        allowEditing: false
+                    },
+                    { 
+                        dataField: 'AddedDiscountPercent', 
+                        caption: 'خصم إضافي %', 
+                        dataType: 'number',
+                        format: '#,##0.00',
+                        width: 120,
+                        editorOptions: { min: 0, max: 100 },
+                        visible: false
+                    },
+                    { 
+                        dataField: 'NetValue', 
+                        caption: 'صافي القيمة', 
+                        dataType: 'number',
+                        format: '#,##0.00',
+                        width: 120,
+                        allowEditing: false,
+                        cellTemplate: function(container, options) {
+                            $('<div>')
+                                .addClass('fw-bold text-success')
+                                .text((options.value || 0).toFixed(2))
+                                .appendTo(container);
+                        }
+                    },
+                    { 
+                        dataField: 'BatchNumber', 
+                        caption: 'رقم التشغيلة', 
+                        width: 120,
+                        allowEditing: false
+                    },
+                    { 
+                        dataField: 'ExpireDate', 
+                        caption: 'تاريخ الانتهاء', 
+                        dataType: 'date',
+                        format: 'dd/MM/yyyy',
+                        width: 120,
+                        allowEditing: false
+                    }
+                ],
+                onRowUpdated: function() {
+                    calculateTotals();
+                },
+                onRowInserted: function() {
+                    calculateTotals();
+                },
+                onRowRemoved: function() {
+                    calculateTotals();
+                },
+                summary: {
+                    totalItems: [
+                        { 
+                            column: 'ReturnQuantity', 
+                            summaryType: 'sum', 
+                            valueFormat: '#,##0.00', 
+                            displayFormat: 'الإجمالي: {0}',
+                            cssClass: 'fw-bold'
+                        },
+                        { 
+                            column: 'TotalValue', 
+                            summaryType: 'sum', 
+                            valueFormat: '#,##0.00', 
+                            displayFormat: '{0}',
+                            cssClass: 'fw-bold'
+                        },
+                        { 
+                            column: 'NetValue', 
+                            summaryType: 'sum', 
+                            valueFormat: '#,##0.00', 
+                            displayFormat: '{0}',
+                            cssClass: 'fw-bold text-success'
+                        }
+                    ]
+                },
+                onToolbarPreparing: function(e) {
+                    e.toolbarOptions.items.unshift({
+                        location: 'after',
+                        widget: 'dxButton',
+                        options: {
+                            icon: 'refresh',
+                            text: 'تحديث',
+                            onClick: function() {
+                                e.component.refresh();
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        function calculateRowTotals(rowData) {
+            // TotalValue = ReturnQuantity × Price
+            rowData.TotalValue = rowData.ReturnQuantity * rowData.Price;
+
+            // DiscountValue = TotalValue × DiscountPercent
+            rowData.DiscountValue = rowData.TotalValue * (rowData.DiscountPercent / 100);
+
+            // ValueAfterDiscount = TotalValue - DiscountValue
+            const valueAfterDiscount = rowData.TotalValue - rowData.DiscountValue;
+
+            // AddedDiscountValue = ValueAfterDiscount × AddedDiscountPercent
+            rowData.AddedDiscountValue = valueAfterDiscount * (rowData.AddedDiscountPercent / 100);
+
+            // ValueAfterDeduction = ValueAfterDiscount - AddedDiscountValue
+            const valueAfterDeduction = valueAfterDiscount - rowData.AddedDiscountValue;
+
+            // VatValue = ValueAfterDeduction × 15% (if not exempt)
+            rowData.VatValue = rowData.NoVAT ? 0 : valueAfterDeduction * VAT_PERCENT;
+
+            // NetValue = ValueAfterDeduction + VatValue
+            rowData.NetValue = valueAfterDeduction + rowData.VatValue;
+
+            // TotalPrice = NetValue
+            rowData.TotalPrice = rowData.NetValue;
+        }
+
+        function calculateTotals() {
+            const grid = $('#itemsGrid').dxDataGrid('instance');
+            const items = grid.option('dataSource');
+
+            let totalValue = 0;
+            let totalDiscount = 0;
+            let totalAddedDiscount = 0;
+            let vatValue = 0;
+            let netValue = 0;
+
+            items.forEach(item => {
+                totalValue += item.TotalValue || 0;
+                totalDiscount += item.DiscountValue || 0;
+                totalAddedDiscount += item.AddedDiscountValue || 0;
+                vatValue += item.VatValue || 0;
+                netValue += item.NetValue || 0;
+            });
+
+            $('#totalValue').text(totalValue.toFixed(2));
+            $('#totalDiscount').text((totalDiscount + totalAddedDiscount).toFixed(2));
+            $('#vatValue').text(vatValue.toFixed(2));
+            $('#netValue').text(netValue.toFixed(2));
+
+            grid.refresh();
+        }
+
+        function handleFileUpload(files) {
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const fileData = {
+                        name: file.name,
+                        type: file.type,
+                        data: e.target.result,
+                        size: file.size
+                    };
+                    
+                    uploadedFiles.push(fileData);
+                    displayUploadedFile(fileData, uploadedFiles.length - 1);
+                };
+                
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function displayUploadedFile(fileData, index) {
+            const col = $('<div>').addClass('col-md-3 photo-item');
+            
+            if (fileData.type.startsWith('image/')) {
+                col.html(`
+                    <img src="${fileData.data}" alt="${fileData.name}" />
+                    <button type="button" class="delete-btn" onclick="removeFile(${index})">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <p class="text-center mt-2 mb-0 small">${fileData.name}</p>
+                `);
+            } else {
+                col.html(`
+                    <div class="text-center p-4 border rounded">
+                        <i class="fas fa-file-pdf fa-3x text-danger mb-2"></i>
+                        <p class="mb-0 small">${fileData.name}</p>
+                        <button type="button" class="btn btn-sm btn-danger mt-2" onclick="removeFile(${index})">
+                            <i class="fas fa-trash"></i> حذف
+                        </button>
+                    </div>
+                `);
+            }
+            
+            $('#photosList').append(col);
+        }
+
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            $('#photosList').empty();
+            uploadedFiles.forEach((file, i) => displayUploadedFile(file, i));
+        }
+
+        function saveTempData() {
+            const grid = $('#itemsGrid').dxDataGrid('instance');
+            const items = grid.option('dataSource');
+
+            if (!items || items.length === 0) {
+                DevExpress.ui.notify('يجب إضافة أصناف للإرجاع', 'warning', 2000);
+                return;
+            }
+
+            // Save to localStorage
+            const tempData = {
+                supplierId: currentSupplierId,
+                branchId: $('#branchId').val(),
+                returnReasonId: $('#returnReasonId').val(),
+                docDate: $('#docDate').val(),
+                reference: $('#reference').val(),
+                notes: $('#returnNotes').val(),
+                items: items,
+                savedAt: new Date().toISOString()
+            };
+
+            localStorage.setItem('stockInReturn_temp', JSON.stringify(tempData));
+            DevExpress.ui.notify('تم حفظ البيانات مؤقتاً بنجاح', 'success', 3000);
+        }
+
+        function loadTempData() {
+            const tempData = localStorage.getItem('stockInReturn_temp');
+            if (tempData) {
+                const data = JSON.parse(tempData);
+                
+                // Restore form data
+                currentSupplierId = data.supplierId;
+                $('#branchId').val(data.branchId);
+                $('#returnReasonId').val(data.returnReasonId);
+                $('#docDate').val(data.docDate);
+                $('#reference').val(data.reference);
+                $('#returnNotes').val(data.notes);
+                
+                // Restore items
+                itemsDataSource = data.items;
+                $('#itemsGrid').dxDataGrid('instance').option('dataSource', itemsDataSource);
+                calculateTotals();
+                
+                DevExpress.ui.notify('تم استرجاع البيانات المؤقتة', 'info', 2000);
+            }
+        }
+
+        function loadExistingData() {
+            const id = $('#stockInReturnHeaderId').val();
+            $.ajax({
+                url: '@Url.Action("GetStockInReturnDetails", "StockInReturnRequest")',
+                data: { id: id },
+                success: function(data) {
+                    itemsDataSource = data;
+                    $('#itemsGrid').dxDataGrid('instance').option('dataSource', itemsDataSource);
+                    calculateTotals();
+                }
+            });
+        }
+
+        function saveStockInReturn() {
+            const grid = $('#itemsGrid').dxDataGrid('instance');
+            const items = grid.option('dataSource');
+
+            if (!items || items.length === 0) {
+                DevExpress.ui.notify('يجب إضافة أصناف للإرجاع', 'error', 2000);
+                return;
+            }
+
+            // Validate supplier
+            if (!currentSupplierId) {
+                DevExpress.ui.notify('يجب اختيار المورد', 'error', 2000);
+                return;
+            }
+
+            // Validate return reason
+            if (!$('#returnReasonId').val()) {
+                DevExpress.ui.notify('يجب اختيار سبب الإرجاع', 'error', 2000);
+                return;
+            }
+
+            // Validate quantities
+            let hasError = false;
+            items.forEach(item => {
+                if ((item.ReturnQuantity || 0) > (item.QuantityReceived || 0)) {
+                    DevExpress.ui.notify(`كمية الإرجاع للصنف ${item.ItemName} تتجاوز الكمية المستلمة`, 'error', 3000);
+                    hasError = true;
+                    return false;
+                }
+                if ((item.ReturnQuantity || 0) <= 0) {
+                    DevExpress.ui.notify(`يجب إدخال كمية إرجاع للصنف ${item.ItemName}`, 'error', 3000);
+                    hasError = true;
+                    return false;
+                }
+            });
+
+            if (hasError) return;
+
+            const data = {
+                StockInReturnHeaderId: parseInt($('#stockInReturnHeaderId').val()) || 0,
+                SupplierId: currentSupplierId,
+                BranchId: parseInt($('#branchId').val()),
+                BranchStockId: 1, // TODO: Get from branch
+                DocDate: $('#docDate').val(),
+                ReturnReasonId: parseInt($('#returnReasonId').val()),
+                Reference: $('#reference').val(),
+                PurchaseOrderHeaderId: parseInt($('#purchaseOrderHeaderId').val()) || null,
+                Status: parseInt($('#status').val()),
+                Notes: $('#returnNotes').val(),
+                TotalPrice: parseFloat($('#netValue').text()),
+                TotalDiscount: parseFloat($('#totalDiscount').text()),
+                TotalAddedDiscount: 0,
+                TotalValue: parseFloat($('#totalValue').text()),
+                VatValue: parseFloat($('#vatValue').text()),
+                NetValue: parseFloat($('#netValue').text()),
+                StockInReturnList: items
+            };
+
+            // Show loading
+            const loadingIndicator = DevExpress.ui.notify('جاري الحفظ...', 'info', 10000);
+
+            $.ajax({
+                url: '@Url.Action("Save", "StockInReturnRequest")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    loadingIndicator.hide();
+                    if (response.success) {
+                        DevExpress.ui.notify(response.message, 'success', 3000);
+                        
+                        // Clear temp data
+                        localStorage.removeItem('stockInReturn_temp');
+                        
+                        setTimeout(function() {
+                            window.location.href = '@Url.Action("Index", "StockInReturnRequest")';
+                        }, 1500);
+                    } else {
+                        DevExpress.ui.notify(response.message, 'error', 3000);
+                    }
+                },
+                error: function(xhr) {
+                    loadingIndicator.hide();
+                    DevExpress.ui.notify('حدث خطأ أثناء الحفظ', 'error', 3000);
+                    console.error(xhr);
+                }
+            });
+        }
+
+        function approveReturn() {
+            const id = parseInt($('#stockInReturnHeaderId').val());
+            if (!id) {
+                DevExpress.ui.notify('يجب حفظ الطلب أولاً', 'error', 2000);
+                return;
+            }
+
+            if (confirm('هل تريد الموافقة على طلب الإرجاع؟')) {
+                $.post('@Url.Action("Approve", "StockInReturnRequest")', { id: id }, function(result) {
+                    if (result.success) {
+                        DevExpress.ui.notify(result.message, 'success', 2000);
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1000);
+                    } else {
+                        DevExpress.ui.notify(result.message, 'error', 3000);
+                    }
+                });
+            }
+        }
+
+        function completeReturn() {
+            const id = parseInt($('#stockInReturnHeaderId').val());
+            if (!id) {
+                DevExpress.ui.notify('يجب حفظ الطلب أولاً', 'error', 2000);
+                return;
+            }
+
+            if (confirm('هل تريد استكمال الإرجاع وتحديث المخزون؟')) {
+                $.post('@Url.Action("Complete", "StockInReturnRequest")', { id: id }, function(result) {
+                    if (result.success) {
+                        DevExpress.ui.notify(result.message, 'success', 2000);
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1000);
+                    } else {
+                        DevExpress.ui.notify(result.message, 'error', 3000);
+                    }
+                });
+            }
+        }
+
+        function claimReturn() {
+            const id = parseInt($('#stockInReturnHeaderId').val());
+            if (!id) {
+                DevExpress.ui.notify('يجب حفظ الطلب أولاً', 'error', 2000);
+                return;
+            }
+
+            if (confirm('هل تريد تسجيل مطالبة بالتعويض؟')) {
+                $.post('@Url.Action("Claim", "StockInReturnRequest")', { id: id }, function(result) {
+                    if (result.success) {
+                        DevExpress.ui.notify(result.message, 'success', 2000);
+                        setTimeout(() => {
+                            window.location.reload();
+                        }, 1000);
+                    } else {
+                        DevExpress.ui.notify(result.message, 'error', 3000);
+                    }
+                });
+            }
+        }
+    </script>
+}

@@ -1,0 +1,451 @@
+@model Core.ViewModels.StockInRequestVm
+@using Core.ViewModels
+@using Core.Domin
+@{
+    ViewData["Title"] = "تفاصيل إذن الاستلام";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-info text-white">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h4 class="mb-0">
+                                <i class="fas fa-eye me-2"></i>
+                                تفاصيل إذن الاستلام
+                            </h4>
+                        </div>
+                        <div class="col-auto">
+                            <div class="btn-group" role="group">
+                                <a href="@Url.Action("Index", "StockInRequest")" class="btn btn-light">
+                                    <i class="fas fa-arrow-right me-1"></i>
+                                    العودة
+                                </a>
+                                <a href="@Url.Action("Save", "StockInRequest", new { RequestId = Model.RequestId })" class="btn btn-warning">
+                                    <i class="fas fa-edit me-1"></i>
+                                    تعديل
+                                </a>
+                                <a href="@Url.Action("Print", "StockInRequest", new { id = Model.RequestId })" class="btn btn-success" target="_blank">
+                                    <i class="fas fa-print me-1"></i>
+                                    طباعة
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- معلومات المستند -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card bg-light">
+                                <div class="card-header bg-white">
+                                    <h5 class="text-primary mb-0">
+                                        <i class="fas fa-file-alt me-2"></i>
+                                        معلومات المستند
+                                    </h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <div class="info-item">
+                                                <label class="text-muted small">كود المستند</label>
+                                                <div class="fw-bold text-primary">@Model.DocCode</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="info-item">
+                                                <label class="text-muted small">التاريخ</label>
+                                                <div class="fw-bold">@Model.DocDate.ToString("dd/MM/yyyy")</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="info-item">
+                                                <label class="text-muted small">تاريخ الإدخال</label>
+                                                <div class="fw-bold">@Model.EntryDate?.ToString("dd/MM/yyyy HH:mm")</div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="info-item">
+                                                <label class="text-muted small">الحالة</label>
+                                                <div>
+                                                    @if (Model.Status == 0)
+                                                    {
+                                                        <span class="badge bg-secondary">
+                                                            <i class="fas fa-edit me-1"></i>
+                                                            مسودة
+                                                        </span>
+                                                    }
+                                                    else if (Model.Status == 1)
+                                                    {
+                                                        <span class="badge bg-success">
+                                                            <i class="fas fa-check me-1"></i>
+                                                            معتمد
+                                                        </span>
+                                                    }
+                                                    else if (Model.Status == 2)
+                                                    {
+                                                        <span class="badge bg-warning">
+                                                            <i class="fas fa-clock me-1"></i>
+                                                            قيد الاعتماد
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-info">
+                                                            <i class="fas fa-check-circle me-1"></i>
+                                                            مستلم
+                                                        </span>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- معلومات المورد والمخزن -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-header bg-white">
+                                    <h6 class="text-primary mb-0">
+                                        <i class="fas fa-user-tie me-2"></i>
+                                        معلومات المورد
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="info-item mb-3">
+                                        <label class="text-muted small">اسم المورد</label>
+                                        <div class="fw-bold">@Model.SupplierName</div>
+                                    </div>
+                                    <div class="info-item">
+                                        <label class="text-muted small">كود المورد</label>
+                                        <div class="fw-bold">@Model.SupplierId</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-header bg-white">
+                                    <h6 class="text-primary mb-0">
+                                        <i class="fas fa-warehouse me-2"></i>
+                                        معلومات المخزن
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="info-item mb-3">
+                                        <label class="text-muted small">اسم المخزن</label>
+                                        <div class="fw-bold">@Model.BranchName</div>
+                                    </div>
+                                    <div class="info-item">
+                                        <label class="text-muted small">نوع المعاملة</label>
+                                        <div class="fw-bold">@Model.TransactionTypeName</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- تفاصيل الأصناف -->
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <div class="card">
+                                <div class="card-header bg-white">
+                                    <h5 class="text-primary mb-0">
+                                        <i class="fas fa-list me-2"></i>
+                                        تفاصيل الأصناف
+                                    </h5>
+                                </div>
+                                <div class="card-body p-0">
+                                    @(Html.DevExtreme().DataGrid<StockInDetailsRequestDto>()
+                                        .ID("detailsGrid")
+                                        .DataSource(Model.StockInDetailsRequestDto)
+                                        .Columns(columns => {
+                                            columns.Add()
+                                                .DataField("Serial")
+                                                .Caption("م")
+                                                .Width(50)
+                                                .Alignment(HorizontalAlignment.Center);
+
+                                            columns.Add()
+                                                .DataField("ItemName")
+                                                .Caption("اسم الصنف")
+                                                .Width(250);
+
+                                            columns.Add()
+                                                .DataField("PackageName")
+                                                .Caption("الوحدة")
+                                                .Width(100)
+                                                .Alignment(HorizontalAlignment.Center);
+
+                                            columns.Add()
+                                                .DataField("PurchaseOrderQuantity")
+                                                .Caption("الكمية المطلوبة")
+                                                .Width(120)
+                                                .Alignment(HorizontalAlignment.Center)
+                                                .CellTemplate(@<text>
+                                                    <span class="badge bg-info">
+                                                        <%= PurchaseOrderQuantity %>
+                                                    </span>
+                                                </text>);
+
+                                            columns.Add()
+                                                .DataField("QuantityReceived")
+                                                .Caption("الكمية المستلمة")
+                                                .Width(120)
+                                                .Alignment(HorizontalAlignment.Center)
+                                                .CellTemplate(@<text>
+                                                    <span class="badge bg-success">
+                                                        <%= QuantityReceived || 0 %>
+                                                    </span>
+                                                </text>);
+
+                                            columns.Add()
+                                                .DataField("BonusReceived")
+                                                .Caption("البونص المستلم")
+                                                .Width(120)
+                                                .Alignment(HorizontalAlignment.Center)
+                                                .CellTemplate(@<text>
+                                                    <% if(BonusReceived && BonusReceived > 0) { %>
+                                                        <span class="badge bg-warning">
+                                                            <%= BonusReceived %>
+                                                        </span>
+                                                    <% } else { %>
+                                                        <span class="text-muted">-</span>
+                                                    <% } %>
+                                                </text>);
+
+                                            columns.Add()
+                                                .DataField("Price")
+                                                .Caption("السعر")
+                                                .DataType(GridColumnDataType.Number)
+                                                .Format(Format.Currency)
+                                                .Width(100)
+                                                .Alignment(HorizontalAlignment.Right);
+
+                                            columns.Add()
+                                                .DataField("TotalValue")
+                                                .Caption("الإجمالي")
+                                                .DataType(GridColumnDataType.Number)
+                                                .Format(Format.Currency)
+                                                .Width(120)
+                                                .Alignment(HorizontalAlignment.Right)
+                                                .CellTemplate(@<text>
+                                                    <span class="text-primary fw-bold">
+                                                        <%= TotalValue.toFixed(2) %>
+                                                    </span>
+                                                </text>);
+
+                                            columns.Add()
+                                                .DataField("BatchNumber")
+                                                .Caption("رقم الباتش")
+                                                .Width(120)
+                                                .Alignment(HorizontalAlignment.Center);
+
+                                            columns.Add()
+                                                .DataField("ExpireDate")
+                                                .Caption("تاريخ الصلاحية")
+                                                .DataType(GridColumnDataType.Date)
+                                                .Format("dd/MM/yyyy")
+                                                .Width(120)
+                                                .Alignment(HorizontalAlignment.Center)
+                                                .CellTemplate(@<text>
+                                                    <% if(ExpireDate) { %>
+                                                        <span class="<%= new Date(ExpireDate) < new Date() ? 'text-danger' : 'text-success' %>">
+                                                            <%= new Date(ExpireDate).toLocaleDateString('en-GB') %>
+                                                        </span>
+                                                    <% } else { %>
+                                                        <span class="text-muted">-</span>
+                                                    <% } %>
+                                                </text>);
+
+                                            columns.Add()
+                                                .DataField("RemarksArab")
+                                                .Caption("ملاحظات")
+                                                .Width(200);
+                                        })
+                                        .Paging(paging => paging.Enabled(false))
+                                        .Scrolling(scrolling => scrolling.Mode(GridScrollingMode.Virtual))
+                                        .ShowBorders(true)
+                                        .HoverStateEnabled(true)
+                                        .RowAlternationEnabled(true)
+                                        .ColumnAutoWidth(false)
+                                        .Height(400)
+                                        .Summary(s => s
+                                            .TotalItems(totalItems => {
+                                                totalItems.Add()
+                                                    .Column("TotalValue")
+                                                    .SummaryType(SummaryType.Sum)
+                                                    .DisplayFormat("الإجمالي: {0}")
+                                                    .ValueFormat(Format.Currency);
+                                            })
+                                        )
+                                    )
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- الملخص المالي -->
+                    <div class="row mb-4">
+                        <div class="col-md-8">
+                            <div class="card bg-light">
+                                <div class="card-header bg-white">
+                                    <h6 class="text-primary mb-0">
+                                        <i class="fas fa-sticky-note me-2"></i>
+                                        ملاحظات
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <p class="mb-0">@Model.Notes</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card bg-gradient-primary text-white">
+                                <div class="card-header bg-transparent">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-calculator me-2"></i>
+                                        الملخص المالي
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-6">
+                                            <small>الإجمالي:</small>
+                                            <div class="fw-bold h5">@Model.TotalValue.ToString("N2")</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <small>الخصم:</small>
+                                            <div class="fw-bold h5">@Model.TotalDiscount.ToString("N2")</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <small>ضريبة القيمة المضافة:</small>
+                                            <div class="fw-bold h5">@Model.VatValue.ToString("N2")</div>
+                                        </div>
+                                        <div class="col-6">
+                                            <small>الصافي:</small>
+                                            <div class="fw-bold h4">@Model.NetValue.ToString("N2")</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            // تحديث أبعاد الشبكة عند تحميل الصفحة
+            const grid = $('#detailsGrid').dxDataGrid('instance');
+            grid.updateDimensions();
+        });
+    </script>
+}
+
+<style>
+    .info-item {
+        margin-bottom: 1rem;
+    }
+
+    .info-item label {
+        display: block;
+        margin-bottom: 0.25rem;
+    }
+
+    .info-item div {
+        font-size: 1.1rem;
+    }
+
+    .dx-datagrid {
+        border-radius: 10px !important;
+        overflow: hidden !important;
+    }
+
+    .dx-datagrid .dx-header-row {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        color: white !important;
+        font-weight: 600 !important;
+    }
+
+    .dx-datagrid .dx-row:hover {
+        background-color: #f8f9fa !important;
+    }
+
+    .dx-datagrid .dx-row.dx-selection {
+        background-color: #e3f2fd !important;
+    }
+
+    .badge {
+        font-size: 0.85em;
+        padding: 0.4em 0.8em;
+        border-radius: 6px;
+    }
+
+    .bg-gradient-info {
+        background: linear-gradient(135deg, #17a2b8 0%, #138496 100%) !important;
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    }
+
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+        border: none;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.125);
+    }
+
+    .bg-light {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%) !important;
+    }
+
+    .btn-group .btn {
+        border-radius: 8px !important;
+        margin: 0 2px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-group .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .text-danger {
+        color: #dc3545 !important;
+        font-weight: bold;
+    }
+
+    .text-success {
+        color: #28a745 !important;
+        font-weight: bold;
+    }
+
+    .dx-datagrid .dx-datagrid-content .dx-datagrid-table .dx-row .dx-command-edit {
+        text-align: center !important;
+    }
+
+    .dx-summary-item {
+        font-weight: bold !important;
+        color: #667eea !important;
+    }
+</style>

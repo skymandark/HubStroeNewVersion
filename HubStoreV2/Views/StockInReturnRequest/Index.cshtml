@@ -1,0 +1,288 @@
+@{
+    ViewData["Title"] = "طلبات إرجاع المخزون للمورد";
+}
+
+<div class="container-fluid" dir="rtl">
+    <div class="row mb-3">
+        <div class="col-12">
+            <h2>طلبات إرجاع المخزون للمورد</h2>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12">
+            <a href="@Url.Action("Save", "StockInReturnRequest")" class="btn btn-primary">
+                <i class="fas fa-plus"></i> إضافة طلب إرجاع جديد
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            @(Html.DevExtreme().DataGrid<object>()
+                .ID("stockInReturnGrid")
+                .DataSource(d => d.Mvc()
+                    .Controller("StockInReturnRequest")
+                    .LoadAction("ReadDx")
+                    .Key("StockInReturnHeaderId")
+                )
+                .RemoteOperations(true)
+                .AllowColumnReordering(true)
+                .AllowColumnResizing(true)
+                .ColumnAutoWidth(true)
+                .ShowBorders(true)
+                .ShowRowLines(true)
+                .ShowColumnLines(true)
+                .RowAlternationEnabled(true)
+                .Paging(p => p.PageSize(20))
+                .Pager(p => p
+                    .ShowPageSizeSelector(true)
+                    .AllowedPageSizes(new[] { 10, 20, 50, 100 })
+                    .ShowInfo(true)
+                    .ShowNavigationButtons(true)
+                )
+                .FilterRow(f => f.Visible(true))
+                .HeaderFilter(h => h.Visible(true))
+                .SearchPanel(s => s.Visible(true).Width(240).Placeholder("بحث..."))
+                .Export(e => e
+                    .Enabled(true)
+                    .AllowExportSelectedData(false)
+                )
+                .Selection(s => s.Mode(SelectionMode.Single))
+                .Columns(columns =>
+                {
+                    columns.Add()
+                        .DataField("StockInReturnHeaderId")
+                        .Caption("الكود")
+                        .Width(80)
+                        .Alignment(HorizontalAlignment.Center);
+
+                    columns.Add()
+                        .DataField("BaseId")
+                        .Caption("رقم الإرجاع")
+                        .Width(100)
+                        .Alignment(HorizontalAlignment.Center);
+
+                    columns.Add()
+                        .DataField("DocDate")
+                        .Caption("تاريخ المستند")
+                        .DataType(GridColumnDataType.Date)
+                        .Format("dd/MM/yyyy")
+                        .Width(120)
+                        .Alignment(HorizontalAlignment.Center);
+
+                    columns.Add()
+                        .DataField("SupplierName")
+                        .Caption("المورد")
+                        .Width(200);
+
+                    columns.Add()
+                        .DataField("BranchName")
+                        .Caption("الفرع")
+                        .Width(150);
+
+                    columns.Add()
+                        .DataField("ReasonName")
+                        .Caption("سبب الإرجاع")
+                        .Width(150);
+
+                    columns.Add()
+                        .DataField("TotalValue")
+                        .Caption("إجمالي القيمة")
+                        .DataType(GridColumnDataType.Number)
+                        .Format("#,##0.00")
+                        .Width(120)
+                        .Alignment(HorizontalAlignment.Right);
+
+                    columns.Add()
+                        .DataField("NetValue")
+                        .Caption("صافي القيمة")
+                        .DataType(GridColumnDataType.Number)
+                        .Format("#,##0.00")
+                        .Width(120)
+                        .Alignment(HorizontalAlignment.Right);
+
+                    columns.Add()
+                        .DataField("StatusName")
+                        .Caption("الحالة")
+                        .Width(100)
+                        .Alignment(HorizontalAlignment.Center)
+                        .CellTemplate(@<text>
+                            <% if (data.Status === 0) { %>
+                                <span class="badge bg-secondary">مسودة</span>
+                            <% } else if (data.Status === 1) { %>
+                                <span class="badge bg-warning">قيد المراجعة</span>
+                            <% } else if (data.Status === 2) { %>
+                                <span class="badge bg-success">تمت الموافقة</span>
+                            <% } %>
+                        </text>);
+
+                    columns.Add()
+                        .DataField("Reference")
+                        .Caption("المرجع")
+                        .Width(150);
+
+                    columns.Add()
+                        .DataField("CreatedBy")
+                        .Caption("المستخدم")
+                        .Width(120);
+
+                    columns.Add()
+                        .DataField("CreatedAt")
+                        .Caption("تاريخ الإنشاء")
+                        .DataType(GridColumnDataType.DateTime)
+                        .Format("dd/MM/yyyy HH:mm")
+                        .Width(150)
+                        .Alignment(HorizontalAlignment.Center);
+
+                    columns.Add()
+                        .DataField("IsClosed")
+                        .Caption("مكتمل")
+                        .DataType(GridColumnDataType.Boolean)
+                        .Width(80)
+                        .Alignment(HorizontalAlignment.Center)
+                        .CellTemplate(@<text>
+                            <% if (data.IsClosed) { %>
+                                <span class="badge bg-info">✓ مكتمل</span>
+                            <% } else { %>
+                                <span class="badge bg-light text-dark">-</span>
+                            <% } %>
+                        </text>);
+
+                    columns.Add()
+                        .DataField("Claimed")
+                        .Caption("مطالبة")
+                        .DataType(GridColumnDataType.Boolean)
+                        .Width(80)
+                        .Alignment(HorizontalAlignment.Center)
+                        .CellTemplate(@<text>
+                            <% if (data.Claimed) { %>
+                                <span class="badge bg-danger">✓ مطالبة</span>
+                            <% } else { %>
+                                <span class="badge bg-light text-dark">-</span>
+                            <% } %>
+                        </text>);
+
+                    columns.Add()
+                        .Type(GridCommandColumnType.Buttons)
+                        .Caption("الإجراءات")
+                        .Width(200)
+                        .Buttons(buttons =>
+                        {
+                            buttons.Add()
+                                .Text("تعديل")
+                                .Icon("edit")
+                                .OnClick("onEditClick");
+
+                            buttons.Add()
+                                .Text("عرض")
+                                .Icon("eyeopen")
+                                .OnClick("onViewClick");
+
+                            buttons.Add()
+                                .Text("موافقة")
+                                .Icon("check")
+                                .OnClick("onApproveClick");
+
+                            buttons.Add()
+                                .Text("استكمال")
+                                .Icon("save")
+                                .OnClick("onCompleteClick");
+
+                            buttons.Add()
+                                .Text("مطالبة")
+                                .Icon("warning")
+                                .OnClick("onClaimClick");
+
+                            buttons.Add()
+                                .Text("حذف")
+                                .Icon("trash")
+                                .OnClick("onDeleteClick");
+                        });
+                })
+            )
+        </div>
+    </div>
+</div>
+
+<script>
+    function onEditClick(e) {
+        const id = e.row.data.StockInReturnHeaderId;
+        window.location.href = '@Url.Action("Save", "StockInReturnRequest")?id=' + id;
+    }
+
+    function onViewClick(e) {
+        const id = e.row.data.StockInReturnHeaderId;
+        window.location.href = '@Url.Action("Save", "StockInReturnRequest")?id=' + id + '&isDimmed=1';
+    }
+
+    function onApproveClick(e) {
+        const id = e.row.data.StockInReturnHeaderId;
+        if (confirm('هل تريد الموافقة على طلب الإرجاع؟')) {
+            $.post('@Url.Action("Approve", "StockInReturnRequest")', { id: id }, function(result) {
+                if (result.success) {
+                    DevExpress.ui.notify(result.message, 'success', 2000);
+                    $('#stockInReturnGrid').dxDataGrid('instance').refresh();
+                } else {
+                    DevExpress.ui.notify(result.message, 'error', 3000);
+                }
+            });
+        }
+    }
+
+    function onCompleteClick(e) {
+        const id = e.row.data.StockInReturnHeaderId;
+        if (confirm('هل تريد استكمال الإرجاع وتحديث المخزون؟')) {
+            $.post('@Url.Action("Complete", "StockInReturnRequest")', { id: id }, function(result) {
+                if (result.success) {
+                    DevExpress.ui.notify(result.message, 'success', 2000);
+                    $('#stockInReturnGrid').dxDataGrid('instance').refresh();
+                } else {
+                    DevExpress.ui.notify(result.message, 'error', 3000);
+                }
+            });
+        }
+    }
+
+    function onClaimClick(e) {
+        const id = e.row.data.StockInReturnHeaderId;
+        if (confirm('هل تريد تسجيل مطالبة بالتعويض؟')) {
+            $.post('@Url.Action("Claim", "StockInReturnRequest")', { id: id }, function(result) {
+                if (result.success) {
+                    DevExpress.ui.notify(result.message, 'success', 2000);
+                    $('#stockInReturnGrid').dxDataGrid('instance').refresh();
+                } else {
+                    DevExpress.ui.notify(result.message, 'error', 3000);
+                }
+            });
+        }
+    }
+
+    function onDeleteClick(e) {
+        const id = e.row.data.StockInReturnHeaderId;
+        if (confirm('هل تريد حذف طلب الإرجاع؟')) {
+            $.post('@Url.Action("Delete", "StockInReturnRequest")', { id: id }, function(result) {
+                if (result.success) {
+                    DevExpress.ui.notify(result.message, 'success', 2000);
+                    $('#stockInReturnGrid').dxDataGrid('instance').refresh();
+                } else {
+                    DevExpress.ui.notify(result.message, 'error', 3000);
+                }
+            });
+        }
+    }
+
+    $(document).ready(function() {
+        // Configure RTL for DevExtreme
+        DevExpress.config({
+            rtlEnabled: true
+        });
+    });
+</script>
+
+<style>
+    .badge {
+        padding: 0.5em 0.75em;
+        font-size: 0.875rem;
+    }
+</style>

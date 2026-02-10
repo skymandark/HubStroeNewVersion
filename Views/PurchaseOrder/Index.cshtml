@@ -1,0 +1,166 @@
+@model List<Core.ViewModels.PurchaseOrderViewModels.PurchaseOrderListDto>
+@{
+    ViewData["Title"] = "طلبات الشراء";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/purchase_order_elegant.css" />
+
+<div class="po-elegant-container">
+    <!-- Header Section -->
+    <div class="po-header-section">
+        <h1 class="po-title">
+            <i class="fas fa-shopping-bag"></i> إدارة طلبات الشراء
+        </h1>
+        <div class="po-header-actions">
+            <a href="@Url.Action("Create", "PurchaseOrder")" class="po-btn po-btn-primary">
+                <i class="fas fa-plus"></i> إنشاء طلب شراء جديد
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Section (Optional but adds elegance) -->
+    <div class="row mb-5">
+        <div class="col-md-3">
+            <div class="po-card text-center py-4">
+                <div class="po-label">إجمالي الطلبات</div>
+                <div class="po-title" style="font-size: 1.5rem;">@(Model?.Count ?? 0)</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="po-card text-center py-4">
+                <div class="po-label">بانتظار الموافقة</div>
+                <div class="po-title text-warning" style="font-size: 1.5rem;">@(Model?.Count(x => x.Status?.Contains("انتظار") == true) ?? 0)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main DataGrid Card -->
+    <div class="po-card">
+        <div class="po-card-header">
+            <h5><i class="fas fa-list-ul me-2"></i> قائمة الطلبات الحالية</h5>
+        </div>
+        <div class="po-card-body">
+            <div id="gridContainer"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(function() {
+        var purchaseOrders = @Html.Raw(Json.Serialize(Model));
+
+        $("#gridContainer").dxDataGrid({
+            dataSource: purchaseOrders,
+            rtlEnabled: true,
+            showBorders: false,
+            showColumnLines: false,
+            showRowLines: true,
+            rowAlternationEnabled: false,
+            hoverStateEnabled: true,
+            columnAutoWidth: true,
+            loadPanel: { enabled: true },
+            searchPanel: {
+                visible: true,
+                width: 300,
+                placeholder: "بحث سريح..."
+            },
+            headerFilter: { visible: true },
+            columns: [
+                {
+                    dataField: "purchaseOrderCode",
+                    caption: "رقم الطلب",
+                    cssClass: "font-weight-bold text-primary",
+                    width: 140
+                },
+                {
+                    dataField: "reference",
+                    caption: "المرجع"
+                },
+                {
+                    dataField: "docDate",
+                    caption: "تاريخ المستند",
+                    dataType: "date",
+                    format: "yyyy-MM-dd"
+                },
+                {
+                    dataField: "entryDate",
+                    caption: "تاريخ الإنشاء",
+                    dataType: "date",
+                    format: "yyyy-MM-dd"
+                },
+                {
+                    dataField: "status",
+                    caption: "الحالة",
+                    cellTemplate: function(container, options) {
+                        var status = options.value || "مجهول";
+                        var badgeClass = "badge bg-light text-dark";
+                        
+                        if (status.includes("مقبول") || status.includes("معتمد")) badgeClass = "badge bg-success-subtle text-success";
+                        else if (status.includes("مرفوض")) badgeClass = "badge bg-danger-subtle text-danger";
+                        else if (status.includes("انتظار")) badgeClass = "badge bg-warning-subtle text-warning";
+
+                        $("<span class='" + badgeClass + "' style='padding: 6px 12px; border-radius: 6px; font-weight: 500;'>")
+                            .text(status)
+                            .appendTo(container);
+                    }
+                },
+                {
+                    type: "buttons",
+                    width: 120,
+                    buttons: [{
+                        hint: "عرض",
+                        icon: "eyeopen",
+                        onClick: function(e) {
+                            window.location.href = '@Url.Action("Details", "PurchaseOrder")/' + e.row.data.purchaseOrderId;
+                        }
+                    }, {
+                        hint: "تعديل",
+                        icon: "edit",
+                        onClick: function(e) {
+                            window.location.href = '@Url.Action("Edit", "PurchaseOrder")/' + e.row.data.purchaseOrderId;
+                        }
+                    }, {
+                        hint: "حذف",
+                        icon: "trash",
+                        onClick: function(e) {
+                            if (confirm('هل أنت متأكد من حذف هذا الطلب؟')) {
+                                // Implement delete via AJAX if needed
+                                console.log('Delete ID:', e.row.data.purchaseOrderId);
+                            }
+                        }
+                    }]
+                }
+            ],
+            onRowPrepared: function(e) {
+                if (e.rowType === "data") {
+                    e.rowElement.css("height", "60px");
+                }
+            }
+        });
+    });
+</script>
+
+<style>
+    /* Specific styles for DevExpress overrides within Index */
+    .dx-datagrid-headers {
+        background: transparent !important;
+        border-bottom: 2px solid var(--po-border) !important;
+    }
+    
+    .dx-datagrid-headers .dx-datagrid-text-content {
+        color: #7f8c8d !important;
+        font-weight: 600 !important;
+        text-transform: uppercase !important;
+        font-size: 0.8rem !important;
+    }
+
+    .dx-datagrid-search-panel {
+        margin-bottom: 1.5rem !important;
+    }
+
+    .bg-success-subtle { background-color: rgba(39, 174, 96, 0.1) !important; }
+    .bg-warning-subtle { background-color: rgba(241, 196, 15, 0.1) !important; }
+    .bg-danger-subtle { background-color: rgba(231, 76, 60, 0.1) !important; }
+</style>
+

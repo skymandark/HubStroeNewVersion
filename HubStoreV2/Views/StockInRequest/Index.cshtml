@@ -1,0 +1,105 @@
+@model IEnumerable<Core.ViewModels.StockInViewModels.StockInHeaderVm>
+@{
+    ViewData["Title"] = "أذون الاستلام";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-gradient-primary text-white">
+                    <div class="row align-items-center">
+                        <div class="col">
+                            <h4 class="mb-0">
+                                <i class="fas fa-warehouse me-2"></i>
+                                أذون الاستلام
+                            </h4>
+                        </div>
+                        <div class="col-auto">
+                            <a href="@Url.Action("Save", "StockInRequest")" class="btn btn-light">
+                                <i class="fas fa-plus me-1"></i>
+                                إذن استلام جديد
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div id="stockInGrid"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function deleteRecord(id) {
+            if (confirm('هل أنت متأكد من حذف هذا الإذن؟')) {
+                $.post('/StockInRequest/Delete', { id: id })
+                    .done(function(response) {
+                        if (response.success) {
+                            DevExpress.ui.notify(response.message, 'success', 3000);
+                            $('#stockInGrid').dxDataGrid('instance').refresh();
+                        } else {
+                            DevExpress.ui.notify(response.message, 'error', 3000);
+                        }
+                    })
+                    .fail(function() {
+                        DevExpress.ui.notify('حدث خطأ أثناء الحذف', 'error', 3000);
+                    });
+            }
+        }
+
+        // تحديث الشبكة عند العودة من صفحة الحفظ
+        $(document).ready(function() {
+            if (window.performance && window.performance.navigation.type === 2) {
+                $('#stockInGrid').dxDataGrid('instance').refresh();
+            }
+        });
+    </script>
+}
+
+<style>
+    .dx-datagrid {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .dx-datagrid-header-panel {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .dx-datagrid .dx-header-row {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        color: #495057;
+        font-weight: 600;
+    }
+
+    .dx-datagrid .dx-row:hover {
+        background-color: #f1f3f4;
+        cursor: pointer;
+    }
+
+    .dx-datagrid .dx-row.dx-selection {
+        background-color: #e3f2fd;
+    }
+
+    .badge {
+        font-size: 0.85em;
+        padding: 0.4em 0.8em;
+    }
+
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    }
+
+    .card {
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .card-header {
+        border-radius: 15px 15px 0 0 !important;
+    }
+</style>

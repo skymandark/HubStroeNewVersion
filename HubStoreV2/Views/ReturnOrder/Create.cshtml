@@ -1,0 +1,396 @@
+@model Core.ViewModels.ReturnOrderViewModels.ReturnOrderRequestDto
+@{
+    ViewData["Title"] = Model.ReturnOrderId > 0 ? "تعديل أمر الإرجاع" : "إنشاء أمر إرجاع جديد";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --primary-color: #2c3e50;
+        --success-color: #27ae60;
+        --danger-color: #e74c3c;
+        --warning-color: #f39c12;
+        --info-color: #3498db;
+    }
+
+    body {
+        background-color: #f8f9fa;
+        direction: rtl;
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-header h1 {
+        margin: 0;
+        font-size: 32px;
+        font-weight: 600;
+    }
+
+    .card {
+        border: none;
+        border-radius: 10px;
+        margin-bottom: 25px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 10px 10px 0 0;
+        padding: 20px;
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    .card-body {
+        padding: 25px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .form-control, .form-select {
+        border: 2px solid #e0e0e0;
+        border-radius: 6px;
+        padding: 10px 15px;
+        font-size: 14px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        outline: none;
+    }
+
+    .btn {
+        border: none;
+        border-radius: 6px;
+        padding: 12px 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #95a5a6;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #7f8c8d;
+        color: white;
+    }
+
+    .table {
+        margin: 0;
+    }
+
+    .table thead {
+        background-color: #f5f5f5;
+        border-bottom: 2px solid #667eea;
+    }
+
+    .table thead th {
+        font-weight: 600;
+        color: var(--primary-color);
+        padding: 15px;
+        border: none;
+    }
+
+    .table tbody td {
+        padding: 15px;
+        vertical-align: middle;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 2px solid #e0e0e0;
+    }
+
+    .summary-section {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        padding: 20px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid #ddd;
+    }
+
+    .summary-row:last-child {
+        border-bottom: none;
+    }
+
+    .summary-label {
+        font-weight: 600;
+        color: var(--primary-color);
+    }
+
+    .summary-value {
+        font-weight: 700;
+        color: #667eea;
+    }
+
+    .return-type-section {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    @@media (max-width: 768px) {
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="container-fluid mt-4 mb-5">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>
+            <i class="fas fa-plus-circle"></i> @ViewData["Title"]
+        </h1>
+    </div>
+
+    <form asp-action="@(Model.ReturnOrderId > 0 ? "Update" : "Create")" method="post" id="returnOrderForm">
+        @Html.AntiForgeryToken()
+
+        <!-- Basic Information -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i> معلومات الأمر الأساسية
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="DocDate" class="form-label">تاريخ الوثيقة</label>
+                            <input asp-for="DocDate" class="form-control" type="date" />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="BranchId" class="form-label">الفرع</label>
+                            <select asp-for="BranchId" class="form-select">
+                                <option value="">اختر الفرع</option>
+                                <!-- Branches would be populated from ViewBag or Model -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="ReturnType" class="form-label">نوع الإرجاع</label>
+                            <select asp-for="ReturnType" class="form-select" onchange="toggleReturnType()">
+                                <option value="">اختر نوع الإرجاع</option>
+                                <option value="0">إرجاع للمورد</option>
+                                <option value="1">إرجاع من العميل</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="Remarks" class="form-label">الملاحظات</label>
+                            <textarea asp-for="Remarks" class="form-control" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supplier/Customer Information -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user-tie"></i> بيانات المورد / العميل
+            </div>
+            <div class="card-body">
+                <div class="return-type-section">
+                    <div id="supplierSection" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="SupplierId" class="form-label">المورد</label>
+                                    <select asp-for="SupplierId" class="form-select">
+                                        <option value="">اختر المورد</option>
+                                        <!-- Suppliers would be populated from ViewBag or Model -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="clientSection" style="display: none;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label asp-for="ClientId" class="form-label">العميل</label>
+                                    <select asp-for="ClientId" class="form-select">
+                                        <option value="">اختر العميل</option>
+                                        <!-- Clients would be populated from ViewBag or Model -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Line Items -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-list"></i> تفاصيل الأصناف المرجعة</span>
+            </div>
+            <div class="card-body">
+                <div id="itemsGrid" class="rounded border overflow-hidden"></div>
+            </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-calculator"></i> ملخص القيم
+            </div>
+            <div class="card-body">
+                <div class="summary-section">
+                    <div class="summary-row">
+                        <span class="summary-label">إجمالي القيمة</span>
+                        <span class="summary-value" id="totalValueDisplay">0.00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="@Url.Action("Index", "ReturnOrder")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> إلغاء
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> حفظ
+            </button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        $(function() {
+            const items = @Html.Raw(Json.Serialize(ViewBag.Items ?? new List<object>()));
+            const reasons = @Html.Raw(Json.Serialize(ViewBag.ReturnReasons ?? new List<object>()));
+            const initialDetails = @Html.Raw(Json.Serialize(Model.ReturnOrderDetails ?? new List<Core.ViewModels.ReturnOrderViewModels.ReturnOrderDetailDto>()));
+
+            const grid = $("#itemsGrid").dxDataGrid({
+                dataSource: initialDetails,
+                rtlEnabled: true,
+                showBorders: false,
+                rowAlternationEnabled: true,
+                editing: {
+                    mode: "cell",
+                    allowAdding: true,
+                    allowUpdating: true,
+                    allowDeleting: true,
+                    useIcons: true
+                },
+                columns: [
+                    { dataField: "itemId", caption: "الصنف", lookup: { dataSource: items, valueExpr: "itemId", displayExpr: "nameArab" }, width: "30%" },
+                    { dataField: "availableStock", caption: "الرصيد", dataType: "number", allowEditing: false, width: 100, alignment: "center", cssClass: "text-muted fw-bold" },
+                    { dataField: "qty", caption: "الكمية", dataType: "number", width: 100, alignment: "center" },
+                    { dataField: "price", caption: "السعر", dataType: "number", format: "#,##0.00", width: 120 },
+                    { dataField: "totalValue", caption: "الإجمالي", dataType: "number", format: "#,##0.00", allowEditing: false,
+                      calculateCellValue: (data) => (data.qty || 0) * (data.price || 0) },
+                    { dataField: "returnReasonId", caption: "السبب", lookup: { dataSource: reasons, valueExpr: "id", displayExpr: "name" } },
+                    { dataField: "batchNo", caption: "الوجبة" },
+                    { dataField: "expiryDate", caption: "الصلاحية", dataType: "date" }
+                ],
+                onCellValueChanged: function(e) {
+                    if (e.column.dataField === "itemId") {
+                        const branchId = $("#BranchId").val();
+                        if (e.data.itemId && branchId) {
+                            $.post("@Url.Action("GetItemBalance", "Item")", { itemId: e.data.itemId, branchId: branchId }, function(res) {
+                                e.component.cellValue(e.row.rowIndex, "availableStock", res.balance);
+                            });
+                        }
+                    }
+                    calculateTotal();
+                },
+                onRowInserted: () => calculateTotal(),
+                onRowRemoved: () => calculateTotal(),
+                onContentReady: () => calculateTotal()
+            }).dxDataGrid("instance");
+
+            function calculateTotal() {
+                const data = grid.option("dataSource") || [];
+                let total = 0;
+                data.forEach(item => {
+                    total += (item.qty || 0) * (item.price || 0);
+                });
+                $("#totalValueDisplay").text(total.toLocaleString(undefined, { minimumFractionDigits: 2 }));
+            }
+
+            $("#returnOrderForm").on("submit", function() {
+                const data = grid.option("dataSource");
+                if (!data || data.length === 0) {
+                    DevExpress.ui.notify("يجب إضافة صنف واحد على الأقل", "error");
+                    return false;
+                }
+
+                data.forEach((item, i) => {
+                    $("<input>").attr("type", "hidden").attr("name", `ReturnOrderDetails[${i}].ItemId`).val(item.itemId).appendTo(this);
+                    $("<input>").attr("type", "hidden").attr("name", `ReturnOrderDetails[${i}].Qty`).val(item.qty).appendTo(this);
+                    $("<input>").attr("type", "hidden").attr("name", `ReturnOrderDetails[${i}].Price`).val(item.price).appendTo(this);
+                    $("<input>").attr("type", "hidden").attr("name", `ReturnOrderDetails[${i}].TotalValue`).val((item.qty || 0) * (item.price || 0)).appendTo(this);
+                    $("<input>").attr("type", "hidden").attr("name", `ReturnOrderDetails[${i}].BatchNo`).val(item.batchNo || "").appendTo(this);
+                    if (item.expiryDate) {
+                        $("<input>").attr("type", "hidden").attr("name", `ReturnOrderDetails[${i}].ExpiryDate`).val(new Date(item.expiryDate).toISOString()).appendTo(this);
+                    }
+                    $("<input>").attr("type", "hidden").attr("name", `ReturnOrderDetails[${i}].ReturnReasonId`).val(item.returnReasonId || "").appendTo(this);
+                });
+
+                return true;
+            });
+        });
+
+        function toggleReturnType() {
+            const returnType = $("#ReturnType").val();
+            if (returnType === "0") { $("#supplierSection").show(); $("#clientSection").hide(); }
+            else if (returnType === "1") { $("#supplierSection").hide(); $("#clientSection").show(); }
+            else { $("#supplierSection, #clientSection").hide(); }
+        }
+    </script>
+}

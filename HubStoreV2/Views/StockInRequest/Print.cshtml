@@ -1,0 +1,453 @@
+@model Core.ViewModels.StockInRequestVm
+@using Core.ViewModels
+@using Core.Domin
+@{
+    Layout = "~/Views/Shared/_PrintLayout.cshtml";
+    ViewData["Title"] = "إذن الاستلام";
+}
+
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>إذن الاستلام - @Model.DocCode</title>
+    <style>
+        @@media print {
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                font-size: 12px;
+                line-height: 1.4;
+                color: #000;
+                background: #fff;
+                margin: 0;
+                padding: 20px;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .page-break {
+                page-break-before: always;
+            }
+
+            .avoid-break {
+                page-break-inside: avoid;
+            }
+
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 20px;
+            }
+
+            th, td {
+                border: 1px solid #ddd;
+                padding: 8px;
+                text-align: right;
+            }
+
+            th {
+                background-color: #f8f9fa;
+                font-weight: bold;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            }
+
+            .header {
+                text-align: center;
+                margin-bottom: 30px;
+                border-bottom: 2px solid #667eea;
+                padding-bottom: 20px;
+            }
+
+            .header h1 {
+                color: #667eea;
+                margin: 0;
+                font-size: 24px;
+            }
+
+            .info-section {
+                margin-bottom: 25px;
+                display: flex;
+                justify-content: space-between;
+                gap: 20px;
+            }
+
+            .info-box {
+                flex: 1;
+                border: 1px solid #dee2e6;
+                border-radius: 8px;
+                padding: 15px;
+                background: #f8f9fa;
+            }
+
+            .info-box h3 {
+                margin: 0 0 10px 0;
+                color: #667eea;
+                font-size: 16px;
+                border-bottom: 1px solid #dee2e6;
+                padding-bottom: 5px;
+            }
+
+            .info-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 5px;
+            }
+
+            .info-label {
+                font-weight: bold;
+                color: #495057;
+            }
+
+            .info-value {
+                color: #212529;
+            }
+
+            .details-table {
+                margin: 25px 0;
+            }
+
+            .details-table th {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                font-weight: bold;
+                text-align: center;
+            }
+
+            .details-table td {
+                text-align: center;
+            }
+
+            .details-table .text-right {
+                text-align: right;
+            }
+
+            .summary-section {
+                margin-top: 30px;
+                display: flex;
+                justify-content: space-between;
+                gap: 20px;
+            }
+
+            .notes-box {
+                flex: 2;
+                border: 1px solid #dee2e6;
+                border-radius: 8px;
+                padding: 15px;
+                background: #f8f9fa;
+            }
+
+            .totals-box {
+                flex: 1;
+                border: 2px solid #667eea;
+                border-radius: 8px;
+                padding: 15px;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+            }
+
+            .totals-box h3 {
+                margin: 0 0 15px 0;
+                text-align: center;
+                font-size: 16px;
+            }
+
+            .total-row {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 8px;
+                font-size: 14px;
+            }
+
+            .total-row.grand-total {
+                font-size: 16px;
+                font-weight: bold;
+                border-top: 1px solid rgba(255,255,255,0.3);
+                padding-top: 8px;
+                margin-top: 10px;
+            }
+
+            .footer {
+                margin-top: 40px;
+                text-align: center;
+                border-top: 1px solid #dee2e6;
+                padding-top: 20px;
+                font-size: 11px;
+                color: #6c757d;
+            }
+
+            .status-badge {
+                display: inline-block;
+                padding: 4px 8px;
+                border-radius: 4px;
+                font-size: 11px;
+                font-weight: bold;
+            }
+
+            .status-draft {
+                background-color: #6c757d;
+                color: white;
+            }
+
+            .status-approved {
+                background-color: #28a745;
+                color: white;
+            }
+
+            .status-pending {
+                background-color: #ffc107;
+                color: #212529;
+            }
+
+            .status-received {
+                background-color: #17a2b8;
+                color: white;
+            }
+
+            .watermark {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%) rotate(-45deg);
+                font-size: 100px;
+                color: rgba(102, 126, 234, 0.1);
+                font-weight: bold;
+                z-index: -1;
+                pointer-events: none;
+            }
+
+            .text-danger {
+                color: #dc3545 !important;
+                font-weight: bold;
+            }
+
+            .text-success {
+                color: #28a745 !important;
+                font-weight: bold;
+            }
+        }
+
+        @@media screen {
+            body {
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                margin: 20px;
+                background: #f8f9fa;
+            }
+
+            .print-container {
+                max-width: 210mm;
+                margin: 0 auto;
+                background: white;
+                padding: 20mm;
+                box-shadow: 0 0 10px rgba(0,0,0,0.1);
+                border-radius: 8px;
+            }
+
+            .no-print {
+                margin-bottom: 20px;
+                text-align: center;
+            }
+
+            .btn-print {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                border: none;
+                padding: 12px 24px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 16px;
+                transition: all 0.3s ease;
+            }
+
+            .btn-print:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print">
+        <button class="btn-print" onclick="window.print()">
+            <i class="fas fa-print"></i>
+            طباعة المستند
+        </button>
+    </div>
+
+    <div class="print-container">
+        @if (Model.Status == 0)
+        {
+            <div class="watermark">مسودة</div>
+        }
+
+        <!-- Header -->
+        <div class="header avoid-break">
+            <h1>إذن الاستلام</h1>
+            <p style="margin: 5px 0; font-size: 14px; color: #6c757d;">Goods Receipt Note</p>
+            <div style="margin-top: 10px;">
+                <strong>الكود:</strong> @Model.DocCode | 
+                <strong>التاريخ:</strong> @Model.DocDate.ToString("dd/MM/yyyy") |
+                <span class="status-badge @(Model.Status == 0 ? "status-draft" : Model.Status == 1 ? "status-approved" : Model.Status == 2 ? "status-pending" : "status-received")">
+                    @(Model.Status == 0 ? "مسودة" : Model.Status == 1 ? "معتمد" : Model.Status == 2 ? "قيد الاعتماد" : "مستلم")
+                </span>
+            </div>
+        </div>
+
+        <!-- Information Section -->
+        <div class="info-section avoid-break">
+            <div class="info-box">
+                <h3>معلومات المستند</h3>
+                <div class="info-row">
+                    <span class="info-label">كود المستند:</span>
+                    <span class="info-value">@Model.DocCode</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">التاريخ:</span>
+                    <span class="info-value">@Model.DocDate.ToString("dd/MM/yyyy")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">تاريخ الإدخال:</span>
+                    <span class="info-value">@Model.EntryDate?.ToString("dd/MM/yyyy HH:mm")</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">نوع المعاملة:</span>
+                    <span class="info-value">@Model.TransactionTypeName</span>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h3>معلومات المورد</h3>
+                <div class="info-row">
+                    <span class="info-label">اسم المورد:</span>
+                    <span class="info-value">@Model.SupplierName</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">كود المورد:</span>
+                    <span class="info-value">@Model.SupplierId</span>
+                </div>
+            </div>
+
+            <div class="info-box">
+                <h3>معلومات المخزن</h3>
+                <div class="info-row">
+                    <span class="info-label">اسم المخزن:</span>
+                    <span class="info-value">@Model.BranchName</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">كود المخزن:</span>
+                    <span class="info-value">@Model.BranchId</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details Table -->
+        <div class="details-table avoid-break">
+            <h3 style="margin-bottom: 15px; color: #667eea;">تفاصيل الأصناف</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 40px;">م</th>
+                        <th>اسم الصنف</th>
+                        <th style="width: 80px;">الوحدة</th>
+                        <th style="width: 100px;">الكمية المطلوبة</th>
+                        <th style="width: 100px;">الكمية المستلمة</th>
+                        <th style="width: 100px;">البونص المستلم</th>
+                        <th style="width: 80px;">السعر</th>
+                        <th style="width: 100px;">الإجمالي</th>
+                        <th style="width: 100px;">رقم الباتش</th>
+                        <th style="width: 100px;">تاريخ الصلاحية</th>
+                        <th>ملاحظات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int serial = 1;
+                        decimal grandTotal = 0;
+                    }
+                    @if (Model.StockInDetailsRequestDto != null)
+                    {
+                        foreach (var item in Model.StockInDetailsRequestDto)
+                        {
+                            var itemTotal = (item.QuantityReceived ?? 0) * item.Price;
+                            grandTotal += itemTotal;
+                            
+                            <tr>
+                                <td>@serial</td>
+                                <td class="text-right">@item.ItemName</td>
+                                <td>@item.PackageName</td>
+                                <td>@item.PurchaseOrderQuantity</td>
+                                <td>@(item.QuantityReceived ?? 0)</td>
+                                <td>@(item.BonusReceived ?? 0)</td>
+                                <td>@item.Price.ToString("N2")</td>
+                                <td>@itemTotal.ToString("N2")</td>
+                                <td>@item.BatchNumber</td>
+                                <td class="@(item.ExpireDate.HasValue && item.ExpireDate.Value < DateTime.Now ? "text-danger" : "text-success")">
+                                    @(item.ExpireDate?.ToString("dd/MM/yyyy") ?? "-")
+                                </td>
+                                <td class="text-right">@item.RemarksArab</td>
+                            </tr>
+                            serial++;
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th colspan="7" style="text-align: left;">الإجمالي:</th>
+                        <th>@grandTotal.ToString("N2")</th>
+                        <th colspan="3"></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Summary Section -->
+        <div class="summary-section avoid-break">
+            <div class="notes-box">
+                <h3 style="margin: 0 0 10px 0; color: #667eea;">ملاحظات</h3>
+                <p style="margin: 0; line-height: 1.6;">@(Model.Notes ?? "لا توجد ملاحظات")</p>
+            </div>
+
+            <div class="totals-box">
+                <h3>الملخص المالي</h3>
+                <div class="total-row">
+                    <span>الإجمالي:</span>
+                    <span>@Model.TotalValue.ToString("N2")</span>
+                </div>
+                <div class="total-row">
+                    <span>الخصم:</span>
+                    <span>@Model.TotalDiscount.ToString("N2")</span>
+                </div>
+                <div class="total-row">
+                    <span>ضريبة القيمة المضافة:</span>
+                    <span>@Model.VatValue.ToString("N2")</span>
+                </div>
+                <div class="total-row grand-total">
+                    <span>الصافي:</span>
+                    <span>@Model.NetValue.ToString("N2")</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p style="margin: 0;">
+                تم الطباعة في: @DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss") | 
+                نظام HubStore ERP | 
+                إذن الاستلام رقم: @Model.DocCode
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // Auto print when page loads (optional)
+        // window.onload = function() {
+        //     setTimeout(function() {
+        //         window.print();
+        //     }, 500);
+        // };
+    </script>
+</body>
+</html>

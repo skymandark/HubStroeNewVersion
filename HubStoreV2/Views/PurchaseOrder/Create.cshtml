@@ -1,0 +1,574 @@
+@model Core.ViewModels.PurchaseOrderViewModels.PurchaseOrderRequestDto
+@{
+    ViewData["Title"] = Model?.PurchaseOrderId > 0 ? "تعديل طلب شراء" : "إنشاء طلب شراء جديد";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/purchase_order_elegant.css" />
+<link rel="stylesheet" href="~/css/purchase_order_validation.css" />
+
+<div class="po-elegant-container">
+    <!-- Premium Header -->
+    <div class="po-header-section">
+        <h1 class="po-title">
+            <i class="fas fa-file-invoice"></i>
+            @(Model?.PurchaseOrderId > 0 ? "تعديل طلب الشراء" : "إنشاء طلب شراء جديد")
+        </h1>
+        <div class="po-header-actions">
+            <a href="@Url.Action("Index", "PurchaseOrder")" class="po-btn po-btn-ghost">
+                <i class="fas fa-arrow-right"></i> رجوع للقائمة
+            </a>
+        </div>
+    </div>
+
+    <form method="post" action="@(Model?.PurchaseOrderId > 0 ? Url.Action("Update", "PurchaseOrder") : Url.Action("Create", "PurchaseOrder"))" id="purchaseOrderForm">
+        @Html.AntiForgeryToken()
+        @if (Model?.PurchaseOrderId > 0)
+        {
+            <input type="hidden" name="PurchaseOrderId" value="@Model.PurchaseOrderId" />
+        }
+
+        @* Hidden required fields that were removed from UI *@
+
+
+        @* Validation Summary *@
+        <div asp-validation-summary="All" class="alert alert-danger"></div>
+        
+        <!-- Basic Information Card -->
+        <div class="po-card">
+            <div class="po-card-header">
+                <h5><i class="fas fa-info-circle"></i> معلومات الطلب الأساسية</h5>
+            </div>
+            <div class="po-card-body">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <div class="po-form-group">
+                            <label class="po-label required">تاريخ المستند</label>
+                            <input type="date" id="docDate" name="DocDate" class="po-input" 
+                                   value="@(Model?.DocDate.ToString("yyyy-MM-dd") ?? DateTime.Today.ToString("yyyy-MM-dd"))" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="po-form-group">
+                            <label class="po-label required">الفرع</label>
+                            <select id="branchId" name="BranchId" class="po-input" required>
+                                <option value="">-- اختر الفرع --</option>
+                                @if (Model?.Branches != null)
+                                {
+                                    @foreach (var branch in Model.Branches)
+                                    {
+                                        <option value="@branch.BranchId" selected="@(Model?.BranchId == branch.BranchId)">@branch.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="po-form-group">
+                            <label class="po-label required">نوع الإيصال</label>
+                            <select id="receiptType" name="ReceiptType" class="po-input" required>
+                                <option value="">-- اختر نوع الإيصال --</option>
+                                <option value="1" selected="@((int?)Model?.ReceiptType == 1)">مشتريات محلي</option>
+                                <option value="2" selected="@((int?)Model?.ReceiptType == 2)">مشتريات استيراد</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="po-form-group">
+                            <label class="po-label required">نظام الموافقات</label>
+                            <select id="approvalSystem" name="StatusId" class="po-input" required>
+                                <option value="">-- اختر نظام الموافقات --</option>
+                                @if (Model?.ApprovalSystemOptions != null)
+                                {
+                                    @foreach (var option in Model.ApprovalSystemOptions)
+                                    {
+                                        <option value="@option.StatusId" selected="@(Model?.StatusId == option.StatusId)">@option.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="po-form-group">
+                            <label class="po-label">المرجع</label>
+                            <input type="text" id="reference" name="Reference" class="po-input" 
+                                   placeholder="رقم مرجع اختياري" value="@Model?.Reference">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supplier & Delivery Card -->
+        <div class="row g-4">
+            <div class="col-md-12">
+                <div class="po-card">
+                    <div class="po-card-header">
+                        <h5><i class="fas fa-user-tie"></i> بيانات المورد</h5>
+                    </div>
+                    <div class="po-card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="po-form-group">
+                                    <label class="po-label required">المورد</label>
+                                    <select id="supplierId" name="SupplierId" class="po-input" required>
+                                        <option value="">-- اختر المورد --</option>
+                                        @if (Model?.Suppliers != null)
+                                        {
+                                            @foreach (var supplier in Model.Suppliers)
+                                            {
+                                                <option value="@supplier.SupplierId" selected="@(Model?.SupplierId == supplier.SupplierId)">@supplier.Name</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="po-form-group">
+                                    <label class="po-label">مندوب المورد</label>
+                                    <input type="text" name="SupplierDelegate" class="po-input" value="@Model?.SupplierDelegate" placeholder="اسم المندوب">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="po-form-group">
+                                    <label class="po-label">رقم الفاتورة</label>
+                                    <input type="text" name="InvoiceId" class="po-input" value="@Model?.InvoiceId" placeholder="رقم فاتورة المورد">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Line Items Card -->
+        <div class="po-card">
+            <div class="po-card-header d-flex justify-content-between align-items-center">
+                <h5><i class="fas fa-list"></i> أصناف الطلب</h5>
+                <span class="po-badge-info" id="itemsCount">0 أصناف</span>
+            </div>
+            <div class="po-card-body p-0">
+                <div class="table-responsive">
+                    <table class="po-table mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;">#</th>
+                                <th style="width: 250px;">الصنف</th>
+                                <th style="width: 100px;">الرصيد</th>
+                                <th style="width: 100px;">الكمية</th>
+                                <th style="width: 100px;">السعر</th>
+                                <th style="width: 110px;">الإجمالي</th>
+                                <th style="width: 90px;">خصم %</th>
+                                <th style="width: 110px;">الضريبة</th>
+                                <th style="width: 120px;">الصافي</th>
+                                <th style="width: 70px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="lineItemsContainer">
+                            @if (Model?.PurchaseOrderDetails != null && Model.PurchaseOrderDetails.Count > 0)
+                            {
+                                @for (int i = 0; i < Model.PurchaseOrderDetails.Count; i++)
+                                {
+                                    <tr class="line-item-row" data-line-number="@i">
+                                        <td class="text-center">
+                                            <span class="po-row-number">@(i + 1)</span>
+                                        </td>
+                                        <td>
+                                            <div class="dx-item-select" data-index="@i" data-value="@Model.PurchaseOrderDetails[i].ItemId"></div>
+                                            <input type="hidden" id="itemId_@i" name="PurchaseOrderDetails[@i].ItemId" value="@Model.PurchaseOrderDetails[i].ItemId" required>
+                                        </td>
+                                        <td>
+                                            <div class="po-balance-badge" id="balance_@i">0.00</div>
+                                        </td>
+                                        <td>
+                                            <input type="number" name="PurchaseOrderDetails[@i].Quantity" 
+                                                   class="po-table-input quantity-input" value="@Model.PurchaseOrderDetails[i].Quantity" 
+                                                   step="0.01" required>
+                                        </td>
+                                        <td>
+                                            <input type="number" name="PurchaseOrderDetails[@i].Price" 
+                                                   class="po-table-input price-input" value="@Model.PurchaseOrderDetails[i].Price" 
+                                                   step="0.01" required>
+                                        </td>
+                                        <td>
+                                            <input type="number" name="PurchaseOrderDetails[@i].TotalValue" 
+                                                   class="po-table-input total-value-input" value="@Model.PurchaseOrderDetails[i].TotalValue" 
+                                                   step="0.01" readonly tabindex="-1">
+                                        </td>
+                                        <td>
+                                            <input type="number" name="PurchaseOrderDetails[@i].MainDiscountPercent" 
+                                                   class="po-table-input discount-input" value="@Model.PurchaseOrderDetails[i].MainDiscountPercent" 
+                                                   step="0.01">
+                                        </td>
+                                        <td>
+                                            <input type="number" name="PurchaseOrderDetails[@i].VatValue" 
+                                                   class="po-table-input vat-input" value="@Model.PurchaseOrderDetails[i].VatValue" 
+                                                   step="0.01">
+                                        </td>
+                                        <td>
+                                            <input type="number" name="PurchaseOrderDetails[@i].NetValue" 
+                                                   class="po-table-input net-value-input" value="@Model.PurchaseOrderDetails[i].NetValue" 
+                                                   step="0.01" readonly tabindex="-1">
+                                        </td>
+                                        <td class="text-center">
+                                            <button type="button" class="po-btn-icon po-btn-danger" onclick="removeLineItem(this)">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-3">
+                    <button type="button" class="po-btn po-btn-outline-primary w-100" onclick="addLineItem()">
+                        <i class="fas fa-plus"></i> إضافة صنف جديد
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Summary & Remarks -->
+        <div class="row g-4">
+            <div class="col-md-7">
+                <div class="po-card h-100">
+                    <div class="po-card-header">
+                        <h5><i class="fas fa-sticky-note"></i> ملاحظات إضافية</h5>
+                    </div>
+                    <div class="po-card-body">
+                        <textarea name="Remarks" class="po-input" rows="8" 
+                                  placeholder="اكتب أي ملاحظات تتعلق بالطلب هنا...">@Model?.Remarks</textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5">
+                <div class="po-card po-summary-card h-100">
+                    <div class="po-card-header">
+                        <h5><i class="fas fa-calculator"></i> ملخص القيمة</h5>
+                    </div>
+                    <div class="po-card-body">
+                        <div class="po-summary-row">
+                            <span>إجمالي القيمة:</span>
+                            <span id="totalBeforeDiscount">0.00</span>
+                        </div>
+                        <div class="po-summary-row">
+                            <span>إجمالي الخصم:</span>
+                            <span id="totalDiscount">0.00</span>
+                        </div>
+                        <div class="po-summary-row">
+                            <span>الضرائب:</span>
+                            <span id="totalTax">0.00</span>
+                        </div>
+                        <div class="po-summary-total">
+                            <span>الصافي النهائي:</span>
+                            <span id="totalNet">0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="po-footer-actions">
+            <button type="submit" class="po-btn po-btn-primary po-btn-lg">
+                <i class="fas fa-save"></i> حفظ طلب الشراء
+            </button>
+            <button type="reset" class="po-btn po-btn-outline-primary">
+                <i class="fas fa-undo"></i> إعادة تعيين
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    // Data Sources
+    const suppliers = @Html.Raw(Json.Serialize(Model?.Suppliers ?? new List<Core.ViewModels.PurchaseOrderViewModels.SupplierDto>()));
+    const branches = @Html.Raw(Json.Serialize(Model?.Branches ?? new List<Core.ViewModels.PurchaseOrderViewModels.BranchDto>()));
+    const items = @Html.Raw(Json.Serialize(Model?.Items ?? new List<Core.ViewModels.PurchaseOrderViewModels.ItemDto>()));
+    const receiptTypes = [
+        { id: 1, name: 'مشتريات محلي' },
+        { id: 2, name: 'مشتريات استيراد' }
+    ];
+    const approvalSystems = @Html.Raw(Json.Serialize(Model?.ApprovalSystemOptions ?? new List<Core.ViewModels.PurchaseOrderViewModels.ApprovalSystemOptionDto>()));
+
+    // Initialization
+    $(function() {
+        initLineItems();
+        calculateSummary();
+        initFormValidation();
+    });
+
+    // Form Validation
+    function initFormValidation() {
+        $('#purchaseOrderForm').on('submit', function(e) {
+            // Clear previous error messages
+            $('.validation-error').remove();
+            
+            let isValid = true;
+            let errorMessages = [];
+
+            // Validate Date
+            const docDate = $('#docDate').val();
+            if (!docDate) {
+                isValid = false;
+                errorMessages.push('⚠️ تاريخ المستند مطلوب');
+                showFieldError('#docDate', 'تاريخ المستند مطلوب');
+            }
+
+            // Validate Receipt Type
+            const receiptType = $('#receiptType').val();
+            if (!receiptType) {
+                isValid = false;
+                errorMessages.push('⚠️ نوع الإيصال مطلوب');
+                showFieldError('#receiptType', 'نوع الإيصال مطلوب');
+            }
+
+            // Validate Approval System
+            const approvalSystem = $('#approvalSystem').val();
+            if (!approvalSystem) {
+                isValid = false;
+                errorMessages.push('⚠️ نظام الموافقات مطلوب');
+                showFieldError('#approvalSystem', 'نظام الموافقات مطلوب');
+            }
+
+            // Validate Supplier
+            const supplierId = $('#supplierId').val();
+            if (!supplierId) {
+                isValid = false;
+                errorMessages.push('⚠️ المورد مطلوب');
+                showFieldError('#supplierId', 'المورد مطلوب');
+            }
+
+            // Validate Line Items
+            const itemsCount = $('.line-item-row').length;
+            if (itemsCount === 0) {
+                isValid = false;
+                errorMessages.push('⚠️ يجب إضافة صنف واحد على الأقل');
+                showGeneralError('يجب إضافة صنف واحد على الأقل للطلب');
+            } else {
+                // Validate each line item
+                $('.line-item-row').each(function(index) {
+                    const row = $(this);
+                    const itemId = row.find('input[name*="ItemId"]').val();
+                    const quantity = parseFloat(row.find('.quantity-input').val()) || 0;
+                    const price = parseFloat(row.find('.price-input').val()) || 0;
+
+                    if (!itemId) {
+                        isValid = false;
+                        errorMessages.push(`⚠️ الصنف في السطر ${index + 1} غير محدد`);
+                    }
+
+                    if (quantity <= 0) {
+                        isValid = false;
+                        errorMessages.push(`⚠️ الكمية في السطر ${index + 1} يجب أن تكون أكبر من صفر`);
+                        row.find('.quantity-input').addClass('is-invalid');
+                    }
+
+                    if (price <= 0) {
+                        isValid = false;
+                        errorMessages.push(`⚠️ السعر في السطر ${index + 1} يجب أن يكون أكبر من صفر`);
+                        row.find('.price-input').addClass('is-invalid');
+                    }
+                });
+            }
+
+            // Show errors if validation failed
+            if (!isValid) {
+                e.preventDefault();
+                
+                // Show all errors in a summary
+                const errorHtml = `
+                    <div class="alert alert-danger validation-error" role="alert" style="margin-bottom: 1.5rem;">
+                        <h5><i class="fas fa-exclamation-triangle"></i> يرجى تصحيح الأخطاء التالية:</h5>
+                        <ul style="margin-bottom: 0; padding-right: 1.5rem;">
+                            ${errorMessages.map(msg => `<li>${msg}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+                
+                $('.po-card').first().before(errorHtml);
+                
+                // Scroll to top to show errors
+                $('html, body').animate({
+                    scrollTop: $('.validation-error').offset().top - 100
+                }, 500);
+
+                return false;
+            }
+
+            return true;
+        });
+    }
+
+    function showFieldError(fieldSelector, message) {
+        $(fieldSelector).addClass('is-invalid').after(
+            `<div class="validation-error text-danger small mt-1">
+                <i class="fas fa-exclamation-circle"></i> ${message}
+            </div>`
+        );
+    }
+
+    function showGeneralError(message) {
+        $('#lineItemsContainer').closest('.po-card').before(
+            `<div class="alert alert-warning validation-error" role="alert">
+                <i class="fas fa-exclamation-triangle"></i> ${message}
+            </div>`
+        );
+    }
+
+    function initLineItems() {
+        $(".dx-item-select").each(function() {
+            const $el = $(this);
+            const index = $el.data("index");
+            const initialValue = $el.data("value");
+            
+            initItemSelect($el, index, initialValue);
+        });
+
+        // Attach calculation listeners
+        $(document).on("input", ".quantity-input, .price-input, .discount-input, .vat-input", function() {
+            const row = $(this).closest("tr");
+            calculateLineRow(row);
+        });
+    }
+
+    function initItemSelect($el, index, initialValue) {
+        $el.dxSelectBox({
+            items: items,
+            displayExpr: "name",
+            valueExpr: "itemId",
+            value: initialValue || null,
+            rtlEnabled: true,
+            searchEnabled: true,
+            placeholder: "ابحث عن صنف...",
+            onValueChanged: function(e) {
+                $(`#itemId_${index}`).val(e.value);
+                const selectedItem = e.component.option("selectedItem");
+                if (selectedItem) {
+                    const row = $el.closest("tr");
+                    
+                    // Update balance display
+                    const balance = selectedItem.balance || 0;
+                    $(`#balance_${index}`).text(balance.toLocaleString('ar-EG', { minimumFractionDigits: 2 }));
+                    
+                    // Auto-fill price if empty
+                    if (!row.find(".price-input").val() || row.find(".price-input").val() == "0") {
+                        row.find(".price-input").val(selectedItem.price || 0);
+                    }
+                    calculateLineRow(row);
+                }
+            }
+        });
+    }
+
+    function addLineItem() {
+        const index = $(".line-item-row").length;
+        const html = `
+            <tr class="line-item-row" data-line-number="${index}">
+                <td class="text-center">
+                    <span class="po-row-number">${index + 1}</span>
+                </td>
+                <td>
+                    <div class="dx-item-select" data-index="${index}"></div>
+                    <input type="hidden" id="itemId_${index}" name="PurchaseOrderDetails[${index}].ItemId" required>
+                </td>
+                <td>
+                    <div class="po-balance-badge" id="balance_${index}">0.00</div>
+                </td>
+                <td>
+                    <input type="number" name="PurchaseOrderDetails[${index}].Quantity" class="po-table-input quantity-input" step="0.01" value="1" required>
+                </td>
+                <td>
+                    <input type="number" name="PurchaseOrderDetails[${index}].Price" class="po-table-input price-input" step="0.01" value="0" required>
+                </td>
+                <td>
+                    <input type="number" name="PurchaseOrderDetails[${index}].TotalValue" class="po-table-input total-value-input" step="0.01" readonly tabindex="-1">
+                </td>
+                <td>
+                    <input type="number" name="PurchaseOrderDetails[${index}].MainDiscountPercent" class="po-table-input discount-input" step="0.01" value="0">
+                </td>
+                <td>
+                    <input type="number" name="PurchaseOrderDetails[${index}].VatValue" class="po-table-input vat-input" step="0.01" value="0">
+                </td>
+                <td>
+                    <input type="number" name="PurchaseOrderDetails[${index}].NetValue" class="po-table-input net-value-input" step="0.01" readonly tabindex="-1">
+                </td>
+                <td class="text-center">
+                    <button type="button" class="po-btn-icon po-btn-danger" onclick="removeLineItem(this)">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </td>
+            </tr>
+        `;
+        $("#lineItemsContainer").append(html);
+        initItemSelect($(`.line-item-row[data-line-number="${index}"] .dx-item-select`), index);
+        updateLineNumbers();
+        $("#itemsCount").text(`${index + 1} أصناف`);
+    }
+
+    function removeLineItem(btn) {
+        $(btn).closest("tr").remove();
+        updateLineNumbers();
+        calculateSummary();
+        $("#itemsCount").text(`${$(".line-item-row").length} أصناف`);
+    }
+
+    function updateLineNumbers() {
+        $(".line-item-row").each(function(i) {
+            $(this).find(".po-row-number").text(i + 1);
+            // Updating names for form post
+            $(this).find("input, select").each(function() {
+                const name = $(this).attr("name");
+                if (name) {
+                    const newName = name.replace(/\[\d+\]/, `[${i}]`);
+                    $(this).attr("name", newName);
+                }
+                const id = $(this).attr("id");
+                if (id && id.includes("_")) {
+                    const newId = id.split("_")[0] + "_" + i;
+                    $(this).attr("id", newId);
+                }
+            });
+        });
+    }
+
+    function calculateLineRow(row) {
+        const qty = parseFloat(row.find(".quantity-input").val()) || 0;
+        const price = parseFloat(row.find(".price-input").val()) || 0;
+        const discPct = parseFloat(row.find(".discount-input").val()) || 0;
+        const vat= parseFloat(row.find(".vat-input").val()) || 0;
+
+        const totalValue = qty * price;
+        const discVal = (totalValue * discPct) / 100;
+        const netValue = (totalValue - discVal) + vat;
+
+        row.find(".total-value-input").val(totalValue.toFixed(2));
+        row.find(".net-value-input").val(netValue.toFixed(2));
+
+        calculateSummary();
+    }
+
+    function calculateSummary() {
+        let totalVal = 0;
+        let totalDisc = 0;
+        let totalVat = 0;
+        let totalNet = 0;
+
+        $(".line-item-row").each(function() {
+            const rowVal = parseFloat($(this).find(".total-value-input").val()) || 0;
+            const rowDiscPct = parseFloat($(this).find(".discount-input").val()) || 0;
+            const rowVat = parseFloat($(this).find(".vat-input").val()) || 0;
+            const rowNet = parseFloat($(this).find(".net-value-input").val()) || 0;
+
+            totalVal += rowVal;
+            totalDisc += (rowVal * rowDiscPct) / 100;
+            totalVat += rowVat;
+            totalNet += rowNet;
+        });
+
+        $("#totalBeforeDiscount").text(totalVal.toLocaleString('ar-EG', { minimumFractionDigits: 2 }));
+        $("#totalDiscount").text(totalDisc.toLocaleString('ar-EG', { minimumFractionDigits: 2 }));
+        $("#totalTax").text(totalVat.toLocaleString('ar-EG', { minimumFractionDigits: 2 }));
+        $("#totalNet").text(totalNet.toLocaleString('ar-EG', { minimumFractionDigits: 2 }));
+    }
+</script>

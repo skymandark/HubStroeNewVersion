@@ -1,0 +1,1076 @@
+@model Core.ViewModels.DirectInvoicesAndStockInVm
+@{
+    ViewData["Title"] = Model.RequestId > 0 ? "تعديل استلام مباشر" : "إنشاء استلام مباشر";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    :root {
+        --primary-solid: #0f172a;
+        --accent-solid: #2563eb;
+        --success-solid: #10b981;
+        --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-elegant {
+        border: none;
+        border-radius: 16px;
+        box-shadow: var(--card-shadow);
+        background: #fff;
+        margin-bottom: 25px;
+        overflow: hidden;
+    }
+
+    .section-header {
+        background: var(--primary-solid);
+        color: white;
+        padding: 15px 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .section-header i { font-size: 1.1rem; opacity: 0.9; }
+
+    .section-header h5 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .card-body { padding: 24px; }
+
+    .form-label {
+        font-weight: 700;
+        color: #1e293b;
+        margin-bottom: 10px;
+        font-size: 0.85rem;
+    }
+
+    .form-control {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px 15px;
+        font-size: 0.9rem;
+        transition: all 0.3s;
+    }
+
+    .form-control:focus {
+        border-color: var(--accent-solid);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    .required-field::after {
+        content: " *";
+        color: #ef4444;
+    }
+
+    .btn-save {
+        background: var(--success-solid);
+        color: white;
+        border: none;
+        padding: 14px 35px;
+        font-weight: 700;
+        border-radius: 12px;
+        transition: all 0.3s;
+    }
+
+    .btn-save:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(16, 185, 129, 0.4);
+        color: white;
+    }
+
+    .btn-temp {
+        background: #f59e0b;
+        color: white;
+        border: none;
+        padding: 14px 35px;
+        font-weight: 700;
+        border-radius: 12px;
+    }
+
+    .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 14px 35px;
+        font-weight: 700;
+        border-radius: 12px;
+    }
+
+    .totals-card {
+        background: var(--primary-solid);
+        color: white;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: var(--card-shadow);
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .total-label { font-size: 0.85rem; opacity: 0.8; }
+    .total-value { font-weight: 700; font-size: 1rem; }
+
+    .net-label { font-size: 1rem; font-weight: 700; }
+    .net-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #fff;
+    }
+
+    .process-badge {
+        padding: 8px 18px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.8rem;
+    }
+
+    .badge-po { background: #eff6ff; color: #1e40af; }
+    .badge-stockin { background: #fffbeb; color: #92400e; }
+    .badge-invoice { background: #ecfdf5; color: #065f46; }
+
+    .upload-area {
+        border: 2px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        background: #f8fafc;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .upload-area:hover {
+        border-color: var(--accent-solid);
+        background: #eff6ff;
+    }
+
+    .elegant-lookup .dx-texteditor-input {
+        padding: 10px 15px !important;
+        font-size: 0.9rem !important;
+    }
+</style>
+
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-800 text-dark mb-1"><i class="fas fa-truck-loading me-3 text-primary"></i>@ViewData["Title"]</h2>
+            <div class="mt-3 d-flex gap-2">
+                <span class="process-badge badge-po"><i class="fas fa-file-invoice me-2"></i>أمر شراء</span>
+                <span class="process-badge badge-stockin"><i class="fas fa-warehouse me-2"></i>استلام</span>
+                <span class="process-badge badge-invoice"><i class="fas fa-receipt me-2"></i>فاتورة</span>
+            </div>
+        </div>
+        <a href="@Url.Action("Index")" class="btn btn-cancel shadow-sm">
+            <i class="fas fa-arrow-right me-2"></i>رجوع للقائمة
+        </a>
+    </div>
+
+    <form id="directForm">
+        <input type="hidden" id="requestId" value="@Model.RequestId" />
+
+        <!-- Master Data Row -->
+        <div class="row">
+            <div class="col-xl-9">
+                <!-- Purchase Order Header -->
+                <div class="card card-elegant">
+                    <div class="section-header">
+                        <i class="fas fa-file-invoice"></i>
+                        <h5>بيانات أمر الشراء</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-4">
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label required-field">تاريخ المستند</label>
+                                    <input type="date" class="form-control" id="docDate" 
+                                           value="@Model.PurchaseOrderHeaderRequest?.DocDate.ToString("yyyy-MM-dd")" required />
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label required-field">المورد</label>
+                                    <div id="supplierLookup" class="elegant-lookup"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label required-field">الفرع</label>
+                                    <div id="branchLookup" class="elegant-lookup"></div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-group">
+                                    <label class="form-label">تاريخ التسليم</label>
+                                    <input type="date" class="form-control" id="deliveryDate" 
+                                           value="@Model.PurchaseOrderHeaderRequest?.DeliveryDate?.ToString("yyyy-MM-dd")" />
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-group mt-2">
+                                    <label class="form-label">ملاحظات عامة</label>
+                                    <textarea class="form-control" id="notes" rows="2" placeholder="أدخل أي ملاحظات إضافية هنا...">@Model.PurchaseOrderHeaderRequest?.Notes</textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Items Grid -->
+                <div class="card card-elegant">
+                    <div class="section-header">
+                        <i class="fas fa-boxes"></i>
+                        <h5>جدول الأصناف المستلمة</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div id="itemsGrid"></div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <!-- Stock In Data -->
+                        <div class="card card-elegant h-100">
+                            <div class="section-header">
+                                <i class="fas fa-warehouse"></i>
+                                <h5>بيانات الاستلام</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <div class="form-group">
+                                            <label class="form-label required-field">تاريخ الاستلام</label>
+                                            <input type="date" class="form-control" id="stockInDate" 
+                                                   value="@Model.StockInRequestVm?.DocDate.ToString("yyyy-MM-dd")" required />
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group">
+                                            <label class="form-label">ملاحظات الاستلام</label>
+                                            <textarea class="form-control" id="stockInNotes" rows="3">@Model.StockInRequestVm?.Notes</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <!-- Invoice Data -->
+                        <div class="card card-elegant h-100">
+                            <div class="section-header">
+                                <i class="fas fa-receipt"></i>
+                                <h5>بيانات الفاتورة</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    <div class="col-6">
+                                        <div class="form-group">
+                                            <label class="form-label required-field">رقم الفاتورة</label>
+                                            <input type="text" class="form-control" id="invoiceNo" 
+                                                   value="@Model.InvoiceVm?.InvoiceNo" required placeholder="00000" />
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="form-group">
+                                            <label class="form-label required-field">تاريخ الفاتورة</label>
+                                            <input type="date" class="form-control" id="invoiceDate" 
+                                                   value="@Model.InvoiceVm?.InvoiceDate.ToString("yyyy-MM-dd")" required />
+                                        </div>
+                                    </div>
+                                    <div class="col-12">
+                                        <div class="form-group">
+                                            <label class="form-label">ملاحظات الفاتورة</label>
+                                            <textarea class="form-control" id="invoiceNotes" rows="3">@Model.InvoiceVm?.Notes</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-3">
+                <!-- Totals Sidebar -->
+                <div class="totals-card mb-4">
+                    <h5 class="mb-4 fw-bold text-light opacity-75">خلاصة المستند</h5>
+                    <div class="total-row">
+                        <span class="total-label">إجمالي القيمة</span>
+                        <span class="total-value" id="totalValue">0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="total-label">الخصم الأساسي</span>
+                        <span class="total-value text-warning" id="totalDiscount">0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="total-label">الخصم الإضافي</span>
+                        <span class="total-value text-warning" id="totalAddedDiscount">0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span class="total-label">الضريبة (15%)</span>
+                        <span class="total-value" id="vatValue">0.00</span>
+                    </div>
+                    <div class="total-row py-3">
+                        <span class="net-label">الصافي النهائي</span>
+                        <span class="net-value" id="netValue">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Photos Card -->
+                <div class="card card-elegant">
+                    <div class="section-header">
+                        <i class="fas fa-camera"></i>
+                        <h5>صور المرفقات</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="upload-area mb-3" id="uploadArea" onclick="$('#fileInput').click()">
+                            <input type="file" id="fileInput" multiple accept="image/*,.pdf" style="display:none;" />
+                            <i class="fas fa-cloud-upload-alt fa-2x text-primary mb-2"></i>
+                            <div class="fw-bold text-dark small">اسحب الملف هنا</div>
+                        </div>
+                        <div id="photosList" class="row g-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sticky Bottom Actions -->
+        <div class="card card-elegant mt-4 shadow-lg" style="position: sticky; bottom: 20px; z-index: 100;">
+            <div class="card-body py-3 d-flex justify-content-center gap-3">
+                <button type="button" class="btn btn-save" onclick="saveDirectInvoice()">
+                    <i class="fas fa-check-circle me-2"></i>حفظ واعتماد نهائي
+                </button>
+                <button type="button" class="btn btn-temp" onclick="saveTempData()">
+                    <i class="fas fa-save me-2"></i>حفظ مسودة مؤقتة
+                </button>
+                <a href="@Url.Action("Index")" class="btn btn-cancel">
+                    <i class="fas fa-times-circle me-2"></i>إلغاء العملية
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+
+@section Scripts {
+    <script>
+        let itemsDataSource = [];
+        let currentSupplierId = @(Model.PurchaseOrderHeaderRequest?.SupplierId ?? 0);
+        let currentBranchId = @(Model.PurchaseOrderHeaderRequest?.BranchId ?? 0);
+        let tempOrder = 0;
+        let docHeaderId = @Model.RequestId;
+        let uploadedPhotos = [];
+        const vatPercent = 15;
+
+        function initializeAll() {
+            console.log("Starting initialization...");
+            console.log("DevExpress available:", typeof DevExpress !== 'undefined');
+            console.log("jQuery available:", typeof $ !== 'undefined');
+            
+            // Check if DevExtreme is loaded
+            if (typeof DevExpress === 'undefined') {
+                console.warn('DevExtreme not loaded yet, retrying in 100ms...');
+                setTimeout(initializeAll, 100);
+                return;
+            }
+            
+            console.log("DevExtreme loaded successfully!");
+            
+            initializeSupplierLookup();
+            initializeBranchLookup();
+            initializeItemsGrid();
+            initializePhotoUpload();
+            setDefaultDates();
+            
+            if (docHeaderId > 0) {
+                loadPhotos();
+            }
+            
+            console.log("Initialization complete");
+        }
+
+        $(function() {
+            initializeAll();
+        });
+
+        function setDefaultDates() {
+            if (!$('#docDate').val()) {
+                $('#docDate').val(new Date().toISOString().split('T')[0]);
+            }
+            if (!$('#stockInDate').val()) {
+                $('#stockInDate').val(new Date().toISOString().split('T')[0]);
+            }
+            if (!$('#invoiceDate').val()) {
+                $('#invoiceDate').val(new Date().toISOString().split('T')[0]);
+            }
+            if (!$('#deliveryDate').val()) {
+                const deliveryDate = new Date();
+                deliveryDate.setDate(deliveryDate.getDate() + 7);
+                $('#deliveryDate').val(deliveryDate.toISOString().split('T')[0]);
+            }
+        }
+
+        function initializeSupplierLookup() {
+            $("#supplierLookup").dxSelectBox({
+                dataSource: {
+                    load: function(loadOptions) {
+                        var searchTerm = loadOptions.searchValue || '';
+                        return $.ajax({
+                            url: '@Url.Action("GetSupplierName")',
+                            type: 'GET',
+                            data: { term: searchTerm },
+                            dataType: 'json'
+                        });
+                    }
+                },
+                displayExpr: "label",
+                valueExpr: "supplierId",
+                searchEnabled: true,
+                stylingMode: "outlined",
+                placeholder: "اختر المورد المتعاقد...",
+                rtlEnabled: true,
+                showClearButton: true,
+                value: currentSupplierId || null,
+                elementAttr: { class: "elegant-lookup" },
+                onValueChanged: function(e) {
+                    if (e.value) {
+                        currentSupplierId = e.value;
+                        loadSupplierItems(e.value);
+                    }
+                }
+            });
+        }
+
+        function initializeBranchLookup() {
+            $("#branchLookup").dxSelectBox({
+                dataSource: {
+                    load: function() {
+                        return $.ajax({
+                            url: '@Url.Action("GetBranches")',
+                            type: 'GET',
+                            dataType: 'json'
+                        });
+                    }
+                },
+                displayExpr: "name_Arab",
+                valueExpr: "branchId",
+                searchEnabled: true,
+                stylingMode: "outlined",
+                placeholder: "اختر الفرع المستلم...",
+                rtlEnabled: true,
+                showClearButton: true,
+                value: currentBranchId || null,
+                elementAttr: { class: "elegant-lookup" },
+                onValueChanged: function(e) {
+                    if (e.value) {
+                        currentBranchId = e.value;
+                    }
+                }
+            });
+        }
+
+        function loadSupplierItems(supplierId) {
+            $("#itemsGrid").dxDataGrid("instance").refresh();
+        }
+
+        function initializeItemsGrid() {
+            $("#itemsGrid").dxDataGrid({
+                dataSource: itemsDataSource,
+                rtlEnabled: true,
+                showBorders: false,
+                rowAlternationEnabled: true,
+                hoverStateEnabled: true,
+                loadPanel: { enabled: true, text: "جاري التحميل..." },
+                columnAutoWidth: true,
+                allowColumnResizing: true,
+                headerFilter: { visible: true },
+                filterRow: { visible: true },
+                editing: {
+                    mode: "cell",
+                    allowAdding: true,
+                    allowDeleting: true,
+                    allowUpdating: true,
+                    useIcons: true,
+                    texts: {
+                        confirmDeleteMessage: "هل أنت متأكد من حذف هذا الصنف من القائمة؟"
+                    }
+                },
+                columns: [
+                    {
+                        dataField: "itemId",
+                        caption: "الصنف *",
+                        minWidth: 250,
+                        lookup: {
+                            dataSource: function(options) {
+                                return {
+                                    load: function() {
+                                        if (!currentSupplierId) return [];
+                                        return $.getJSON('@Url.Action("ReadFilterDx")', {
+                                            supplierId: currentSupplierId,
+                                            docDate: $('#docDate').val()
+                                        });
+                                    }
+                                };
+                            },
+                            valueExpr: "itemId",
+                            displayExpr: "itemName"
+                        },
+                        setCellValue: function(rowData, value) {
+                            rowData.itemId = value;
+                            $.getJSON('@Url.Action("ReadFilterDx")', {
+                                supplierId: currentSupplierId,
+                                docDate: $('#docDate').val()
+                            }).done(function(items) {
+                                const item = items.find(i => i.itemId === value);
+                                if (item) {
+                                    rowData.itemName = item.itemName;
+                                    rowData.price = item.customerPrice || 0;
+                                    rowData.noVAT = item.noVAT || false;
+                                }
+                            });
+                        }
+                    },
+                    {
+                        dataField: "quantity",
+                        caption: "الكمية",
+                        dataType: "number",
+                        format: "#,##0.00",
+                        alignment: "center",
+                        width: 100,
+                        editorOptions: { min: 0 }
+                    },
+                    {
+                        dataField: "bonusQuantity",
+                        caption: "البونص",
+                        dataType: "number",
+                        format: "#,##0.00",
+                        alignment: "center",
+                        width: 90,
+                        editorOptions: { min: 0 }
+                    },
+                    {
+                        dataField: "price",
+                        caption: "السعر",
+                        dataType: "number",
+                        format: { type: "fixedPoint", precision: 2 },
+                        alignment: "right",
+                        width: 110,
+                        editorOptions: { min: 0 }
+                    },
+                    {
+                        dataField: "mainDiscountPercent",
+                        caption: "خصم %",
+                        dataType: "number",
+                        alignment: "center",
+                        width: 90,
+                        editorOptions: { min: 0, max: 100 }
+                    },
+                    {
+                        dataField: "addedDiscountPercent",
+                        caption: "إضافي %",
+                        dataType: "number",
+                        alignment: "center",
+                        width: 100,
+                        editorOptions: { min: 0, max: 100 }
+                    },
+                    {
+                        dataField: "expireDate",
+                        caption: "الصلاحية",
+                        dataType: "date",
+                        format: "yyyy/MM/dd",
+                        alignment: "center",
+                        width: 130
+                    },
+                    {
+                        dataField: "batchNumber",
+                        caption: "الباتش",
+                        alignment: "center",
+                        width: 120
+                    },
+                    {
+                        dataField: "totalValue",
+                        caption: "الإجمالي",
+                        dataType: "number",
+                        format: "#,##0.00",
+                        alignment: "right",
+                        width: 120,
+                        allowEditing: false,
+                        calculateCellValue: function(rowData) {
+                            return (rowData.quantity || 0) * (rowData.price || 0);
+                        }
+                    },
+                    {
+                        dataField: "netValue",
+                        caption: "الصافي",
+                        dataType: "number",
+                        format: "#,##0.00",
+                        alignment: "right",
+                        width: 130,
+                        allowEditing: false,
+                        cssClass: "fw-bold text-primary",
+                        calculateCellValue: function(rowData) {
+                            return calculateLineTotal(rowData);
+                        }
+                    }
+                ],
+                onRowUpdated: function() { recalculateAll(); },
+                onRowInserted: function() { recalculateAll(); },
+                onRowRemoved: function() { recalculateAll(); }
+            });
+        }
+
+
+        function calculateLineTotal(rowData) {
+            const qty = rowData.quantity || 0;
+            const price = rowData.price || 0;
+            const mainDiscPct = rowData.mainDiscountPercent || 0;
+            const addedDiscPct = rowData.addedDiscountPercent || 0;
+            const noVAT = rowData.noVAT || false;
+
+            const totalValue = qty * price;
+            const mainDiscValue = totalValue * (mainDiscPct / 100);
+            const valueAfterDeduction = totalValue - mainDiscValue;
+            const addedDiscValue = valueAfterDeduction * (addedDiscPct / 100);
+            const valueAfterTaxes = valueAfterDeduction - addedDiscValue;
+            const vatValue = noVAT ? 0 : valueAfterTaxes * (vatPercent / 100);
+            const netValue = valueAfterTaxes + vatValue;
+
+            rowData.totalValue = totalValue;
+            rowData.mainDiscountValue = mainDiscValue;
+            rowData.valueAfterDeduction = valueAfterDeduction;
+            rowData.addedDiscountValue = addedDiscValue;
+            rowData.valueAfterTaxes = valueAfterTaxes;
+            rowData.vatValue = vatValue;
+            rowData.netValue = netValue;
+            rowData.totalPrice = netValue;
+
+            return netValue;
+        }
+
+        function updateVal(id, value) {
+            const el = $(`#${id}`);
+            const current = parseFloat(el.text()) || 0;
+            if (current !== value) {
+                el.fadeOut(100, function() {
+                    $(this).text(value.toFixed(2)).fadeIn(100);
+                });
+            }
+        }
+
+        function recalculateAll() {
+            const grid = $("#itemsGrid").dxDataGrid("instance");
+            const items = grid.option("dataSource");
+
+            let totalValue = 0;
+            let totalDiscount = 0;
+            let totalAddedDiscount = 0;
+            let totalVat = 0;
+            let netValue = 0;
+
+            items.forEach(item => {
+                calculateLineTotal(item);
+                totalValue += item.totalValue || 0;
+                totalDiscount += item.mainDiscountValue || 0;
+                totalAddedDiscount += item.addedDiscountValue || 0;
+                totalVat += item.vatValue || 0;
+                netValue += item.netValue || 0;
+            });
+
+            updateVal('totalValue', totalValue);
+            updateVal('totalDiscount', totalDiscount);
+            updateVal('totalAddedDiscount', totalAddedDiscount);
+            updateVal('vatValue', totalVat);
+            updateVal('netValue', netValue);
+
+            grid.refresh();
+        }
+
+
+        function saveTempData() {
+            const grid = $("#itemsGrid").dxDataGrid("instance");
+            const items = grid.option("dataSource");
+
+            if (!items || items.length === 0) {
+                DevExpress.ui.notify("يرجى إضافة أصناف أولاً", "warning", 2000);
+                return;
+            }
+
+            let savedCount = 0;
+            items.forEach(function(item, index) {
+                const tempData = {
+                    serial: index + 1,
+                    itemId: item.itemId,
+                    itemName: item.itemName,
+                    quantity: item.quantity || 0,
+                    packageId: item.packageId || 1,
+                    packageName: item.packageName || "وحدة",
+                    price: item.price || 0,
+                    totalValue: item.totalValue || 0,
+                    totalPrice: item.totalPrice || 0,
+                    mainDiscountPercent: item.mainDiscountPercent || 0,
+                    mainDiscountValue: item.mainDiscountValue || 0,
+                    addedDiscountPercent: item.addedDiscountPercent || 0,
+                    addedDiscountValue: item.addedDiscountValue || 0,
+                    bonusQuantity: item.bonusQuantity || 0,
+                    inQuantity: item.quantity || 0,
+                    inQuantityBonus: item.bonusQuantity || 0,
+                    vatValue: item.vatValue || 0,
+                    netValue: item.netValue || 0,
+                    valueAfterTaxes: item.valueAfterTaxes || 0,
+                    valueAfterDeduction: item.valueAfterDeduction || 0,
+                    expireDate: item.expireDate || null,
+                    batchNumber: item.batchNumber || "",
+                    notes: item.notes || "",
+                    tempOrder: tempOrder + index + 1,
+                    isUpdate: false
+                };
+
+                $.ajax({
+                    url: '@Url.Action("SendTemp")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(tempData),
+                    success: function(response) {
+                        if (response.success) {
+                            savedCount++;
+                            if (savedCount === items.length) {
+                                DevExpress.ui.notify("تم حفظ البيانات المؤقتة بنجاح", "success", 3000);
+                                tempOrder = response.tempOrder;
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+
+        function saveDirectInvoice() {
+            console.log("Starting save validation...");
+            
+            // 1. Validate Supplier
+            if (!currentSupplierId) {
+                DevExpress.ui.notify("يرجى اختيار المورد", "error", 3000);
+                $("#supplierLookup").focus();
+                return;
+            }
+
+            // 2. Validate Branch
+            if (!currentBranchId) {
+                DevExpress.ui.notify("يرجى اختيار الفرع", "error", 3000);
+                $("#branchLookup").focus();
+                return;
+            }
+
+            // 3. Validate Doc Date
+            const docDate = $('#docDate').val();
+            if (!docDate) {
+                DevExpress.ui.notify("يرجى إدخال تاريخ المستند", "error", 3000);
+                $('#docDate').focus();
+                return;
+            }
+
+            // 4. Validate Stock In Date
+            const stockInDate = $('#stockInDate').val();
+            if (!stockInDate) {
+                DevExpress.ui.notify("يرجى إدخال تاريخ الاستلام", "error", 3000);
+                $('#stockInDate').focus();
+                return;
+            }
+
+            // 5. Validate Invoice Number
+            const invoiceNo = $('#invoiceNo').val();
+            if (!invoiceNo || invoiceNo.trim() === '') {
+                DevExpress.ui.notify("يرجى إدخال رقم الفاتورة", "error", 3000);
+                $('#invoiceNo').focus();
+                return;
+            }
+
+            // 6. Validate Invoice Date
+            const invoiceDate = $('#invoiceDate').val();
+            if (!invoiceDate) {
+                DevExpress.ui.notify("يرجى إدخال تاريخ الفاتورة", "error", 3000);
+                $('#invoiceDate').focus();
+                return;
+            }
+
+            // 7. Validate Items
+            const grid = $("#itemsGrid").dxDataGrid("instance");
+            const items = grid.option("dataSource");
+
+            if (!items || items.length === 0) {
+                DevExpress.ui.notify("يرجى إضافة أصناف للطلب", "error", 3000);
+                return;
+            }
+
+            // 8. Validate Each Item
+            let hasError = false;
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i];
+                
+                if (!item.itemId) {
+                    DevExpress.ui.notify(`يرجى اختيار الصنف في السطر ${i + 1}`, "error", 3000);
+                    hasError = true;
+                    break;
+                }
+                
+                if (!item.quantity || item.quantity <= 0) {
+                    DevExpress.ui.notify(`يرجى إدخال كمية صحيحة في السطر ${i + 1}`, "error", 3000);
+                    hasError = true;
+                    break;
+                }
+                
+                if (!item.price || item.price <= 0) {
+                    DevExpress.ui.notify(`يرجى إدخال سعر صحيح في السطر ${i + 1}`, "error", 3000);
+                    hasError = true;
+                    break;
+                }
+            }
+
+            if (hasError) {
+                return;
+            }
+
+            // 9. Validate Totals
+            const totalValue = parseFloat($('#totalValue').text()) || 0;
+            const netValue = parseFloat($('#netValue').text()) || 0;
+
+            if (totalValue <= 0) {
+                DevExpress.ui.notify("إجمالي القيمة يجب أن يكون أكبر من صفر", "error", 3000);
+                return;
+            }
+
+            if (netValue <= 0) {
+                DevExpress.ui.notify("صافي القيمة يجب أن يكون أكبر من صفر", "error", 3000);
+                return;
+            }
+
+            console.log("Validation passed, preparing data...");
+
+            const totalDiscount = parseFloat($('#totalDiscount').text()) || 0;
+            const totalAddedDiscount = parseFloat($('#totalAddedDiscount').text()) || 0;
+            const vatValue = parseFloat($('#vatValue').text()) || 0;
+
+            const data = {
+                requestId: parseInt($('#requestId').val()) || 0,
+                purchaseOrderHeaderRequest: {
+                    docDate: docDate,
+                    supplierId: currentSupplierId,
+                    branchId: currentBranchId,
+                    deliveryDate: $('#deliveryDate').val(),
+                    paymentTerms: "آجل",
+                    totalBeforeDiscount: totalValue,
+                    discountValue: totalDiscount + totalAddedDiscount,
+                    vatValue: vatValue,
+                    netTotal: netValue,
+                    notes: $('#notes').val()
+                },
+                purchaseOrderDetailRequests: items.map(function(item) {
+                    return {
+                        itemId: item.itemId,
+                        unitId: item.packageId || 1,
+                        orderedQuantity: item.quantity || 0,
+                        price: item.price || 0,
+                        discount: item.mainDiscountValue || 0,
+                        vat: item.vatValue || 0,
+                        netValue: item.netValue || 0
+                    };
+                }),
+                stockInRequestVm: {
+                    docDate: stockInDate,
+                    branchId: currentBranchId,
+                    supplierId: currentSupplierId,
+                    transactionTypeId: 13,
+                    totalPrice: totalValue,
+                    totalDiscount: totalDiscount,
+                    totalAddedDiscount: totalAddedDiscount,
+                    totalValue: totalValue,
+                    vatValue: vatValue,
+                    netValue: netValue,
+                    notes: $('#stockInNotes').val()
+                },
+                stockInDetailsRequestVm: items.map(function(item) {
+                    return {
+                        itemId: item.itemId,
+                        itemPackageId: item.packageId || 1,
+                        quantityReceived: item.quantity || 0,
+                        bonusReceived: item.bonusQuantity || 0,
+                        price: item.price || 0,
+                        consumerPrice: item.price || 0,
+                        discountPercent: item.mainDiscountPercent || 0,
+                        discountValue: item.mainDiscountValue || 0,
+                        addedDiscountPercent: item.addedDiscountPercent || 0,
+                        addedDiscountValue: item.addedDiscountValue || 0,
+                        totalValue: item.totalValue || 0,
+                        vatValue: item.vatValue || 0,
+                        netValue: item.netValue || 0,
+                        totalPrice: item.totalPrice || 0,
+                        batchNumber: item.batchNumber || "",
+                        expireDate: item.expireDate || null
+                    };
+                }),
+                invoiceVm: {
+                    invoiceNo: invoiceNo,
+                    invoiceDate: invoiceDate,
+                    supplierId: currentSupplierId,
+                    totalAmount: totalValue,
+                    discountAmount: totalDiscount + totalAddedDiscount,
+                    vatAmount: vatValue,
+                    netAmount: netValue,
+                    notes: $('#invoiceNotes').val()
+                },
+                poInvoices: items.map(function(item) {
+                    return {
+                        itemId: item.itemId,
+                        quantity: item.quantity || 0,
+                        price: item.price || 0,
+                        totalValue: item.totalValue || 0,
+                        discountValue: (item.mainDiscountValue || 0) + (item.addedDiscountValue || 0),
+                        vatValue: item.vatValue || 0,
+                        netValue: item.netValue || 0
+                    };
+                })
+            };
+
+            DevExpress.ui.notify("جاري الحفظ...", "info", 2000);
+
+            $.ajax({
+                url: '@Url.Action("Save")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    if (response.success) {
+                        DevExpress.ui.notify(response.message, "success", 3000);
+                        if (response.purchaseOrderId) {
+                            docHeaderId = response.purchaseOrderId;
+                            $('#requestId').val(docHeaderId);
+                        }
+                        setTimeout(function() {
+                            window.location.href = '@Url.Action("Index")';
+                        }, 1500);
+                    } else {
+                        DevExpress.ui.notify(response.message, "error", 3000);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    DevExpress.ui.notify("حدث خطأ أثناء الحفظ: " + error, "error", 3000);
+                }
+            });
+        }
+
+
+        function initializePhotoUpload() {
+            $('#fileInput').on('change', function() {
+                uploadPhotos(this.files);
+            });
+        }
+
+        function uploadPhotos(files) {
+            if (!files || files.length === 0) return;
+
+            if (docHeaderId === 0) {
+                DevExpress.ui.notify("يرجى حفظ الطلب أولاً قبل رفع الصور", "warning", 3000);
+                return;
+            }
+
+            const formData = new FormData();
+            for (let i = 0; i < files.length; i++) {
+                formData.append('files', files[i]);
+            }
+            formData.append('docHeaderId', docHeaderId);
+
+            $.ajax({
+                url: '@Url.Action("UploadPhotos")',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.success) {
+                        DevExpress.ui.notify(response.message, "success", 2000);
+                        loadPhotos();
+                        $('#fileInput').val('');
+                    } else {
+                        DevExpress.ui.notify(response.message, "error", 3000);
+                    }
+                },
+                error: function() {
+                    DevExpress.ui.notify("حدث خطأ أثناء رفع الملفات", "error", 3000);
+                }
+            });
+        }
+
+        function loadPhotos() {
+            $.getJSON('@Url.Action("GetPhotos")', { docHeaderId: docHeaderId })
+                .done(function(photos) {
+                    uploadedPhotos = photos;
+                    displayPhotos(photos);
+                });
+        }
+
+        function displayPhotos(photos) {
+            const container = $('#photosList');
+            container.empty();
+
+            if (!photos || photos.length === 0) {
+                container.html('<p class="text-muted">لا توجد صور مرفقة</p>');
+                return;
+            }
+
+            photos.forEach(function(photo) {
+                const isImage = photo.fileName.match(/\.(jpg|jpeg|png|gif)$/i);
+                const isPdf = photo.fileName.match(/\.pdf$/i);
+
+                let content = '';
+                if (isImage) {
+                    content = `<img src="${photo.fileUrl}" alt="${photo.fileName}" />`;
+                } else if (isPdf) {
+                    content = `<div class="pdf-preview">
+                        <i class="fas fa-file-pdf fa-5x text-danger"></i>
+                        <p class="mt-2">${photo.fileName}</p>
+                    </div>`;
+                }
+
+                const photoHtml = `
+                    <div class="col-md-3 photo-item">
+                        ${content}
+                        <button type="button" class="delete-btn" onclick="deletePhoto(${photo.attachmentId})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="text-center mt-2">
+                            <small class="text-muted">${photo.fileName}</small><br>
+                            <a href="@Url.Action("DownloadFile")?attachmentId=${photo.attachmentId}" 
+                               class="btn btn-sm btn-outline-primary mt-1">
+                                <i class="fas fa-download"></i> تحميل
+                            </a>
+                        </div>
+                    </div>
+                `;
+
+                container.append(photoHtml);
+            });
+        }
+
+        function deletePhoto(attachmentId) {
+            if (!confirm('هل أنت متأكد من حذف هذا الملف؟')) return;
+
+            $.post('@Url.Action("DeletePhoto")', { attachmentId: attachmentId })
+                .done(function(response) {
+                    if (response.success) {
+                        DevExpress.ui.notify(response.message, "success", 2000);
+                        loadPhotos();
+                    } else {
+                        DevExpress.ui.notify(response.message, "error", 3000);
+                    }
+                });
+        }
+    </script>
+}

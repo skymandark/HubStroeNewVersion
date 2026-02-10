@@ -1,0 +1,240 @@
+@model Core.ViewModels.PurchaseOrderViewModels.PurchaseOrderRequestDto
+@{
+    ViewData["Title"] = "تفاصيل طلب الشراء - Luxury Hub";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/css/purchase_order_elegant.css" />
+
+<div class="po-elegant-container">
+    <!-- Luxury Header -->
+    <div class="po-header-section">
+        <div class="po-title-group">
+            <h1>طلب الشراء: @Model?.PurchaseOrderCode</h1>
+            <p class="po-subtitle">مراجعة بيانات التوريد للطلب رقم @Model?.PurchaseOrderId</p>
+        </div>
+        <div class="po-header-actions">
+            <a href="@Url.Action("Index", "PurchaseOrder")" class="po-btn po-btn-ghost">
+                <i class="fas fa-arrow-right"></i> القائمة الرئيسية
+            </a>
+            <a href="@Url.Action("Edit", "PurchaseOrder", new { id = Model?.PurchaseOrderId })" class="po-btn po-btn-emerald">
+                <i class="fas fa-edit"></i> تعديل البيانات
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <div class="col-lg-9">
+            <!-- Information Grid -->
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="po-card h-100 p-4">
+                        <label class="po-label">تاريخ المستند</label>
+                        <div class="fw-bold fs-5">@Model?.DocDate.ToString("yyyy/MM/dd")</div>
+                        <div class="mt-3">
+                            <label class="po-label">تاريخ الإنشاء</label>
+                            <small class="text-muted">@Model?.EntryDate.ToString("yyyy/MM/dd HH:mm")</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="po-card h-100 p-4">
+                        <label class="po-label">المورد</label>
+                        <div class="fw-bold fs-5 text-emerald">@Model?.SupplierName</div>
+                        <div class="mt-3">
+                            <label class="po-label">المرجع / الفاتورة</label>
+                            <div class="text-muted">@(Model?.Reference ?? Model?.InvoiceId ?? "بدون مرجع")</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="po-card h-100 p-4">
+                        <label class="po-label">الفرع والمستودع</label>
+                        <div class="fw-bold fs-5">@Model?.BranchName</div>
+                        <div class="mt-3">
+                            <label class="po-label">طريقة السداد</label>
+                            <span class="badge @(Model.CreditPayment ? "bg-warning-subtle text-warning" : "bg-success-subtle text-success") po-status">
+                                @(Model.CreditPayment ? "آجل" : "نقدي")
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Line Items -->
+            <div class="po-card mt-4">
+                <div class="po-card-header">
+                    <h5><i class="fas fa-box-open"></i> تفاصيل أصناف الطلب</h5>
+                </div>
+                <div class="po-card-body p-0">
+                    <div class="table-responsive">
+                        <table class="po-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;">#</th>
+                                    <th>الصنف</th>
+                                    <th class="text-center">الكمية</th>
+                                    <th class="text-center">بونص</th>
+                                    <th class="text-center">السعر</th>
+                                    <th class="text-center">الخصم</th>
+                                    <th class="text-center">الضريبة</th>
+                                    <th class="text-center">الصافي</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.PurchaseOrderDetails)
+                                {
+                                    <tr>
+                                        <td class="text-center text-muted">@item.LineSerialNumber</td>
+                                        <td>
+                                            <div class="fw-bold">@item.ItemName</div>
+                                            <small class="text-muted">كود: @item.ItemId</small>
+                                        </td>
+                                        <td class="text-center">@item.Quantity.ToString("N2")</td>
+                                        <td class="text-center text-muted">@item.BonusQuantity.ToString("N2")</td>
+                                        <td class="text-center">@item.Price.ToString("N2")</td>
+                                        <td class="text-center text-danger">@((item.MainDiscountPercent + item.AddedDiscountPercent).ToString("N1"))%</td>
+                                        <td class="text-center">@item.VatValue.ToString("N2")</td>
+                                        <td class="text-center fw-bold text-emerald">@item.NetValue.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            @if (!string.IsNullOrEmpty(Model.Remarks))
+            {
+                <div class="po-card mt-4 p-4 border-start-luxury">
+                    <label class="po-label">ملاحظات المستند</label>
+                    <div class="text-muted">@Model.Remarks</div>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-3">
+            <div class="po-sticky-summary">
+                <div class="po-card h-100 p-4 border-0 shadow-lg">
+                    <h5 class="mb-4"><i class="fas fa-receipt me-2 text-emerald"></i> بيانات الاعتماد</h5>
+                    <div class="po-summary-item">
+                        <span class="text-muted">حالة الطلب</span>
+                        <span class="badge po-status po-status-active">@Model.Status</span>
+                    </div>
+                    <div class="po-summary-item">
+                        <span class="text-muted">نظام الموافقة</span>
+                        <span class="fw-bold">@(Model.StatusId == 1 ? "آلي" : "يدوي")</span>
+                    </div>
+                    
+                    <div class="po-total-pill mt-4">
+                        <small class="text-white-50 uppercase">المبلغ الإجمالي</small>
+                        <span class="amount">@Model.PurchaseOrderDetails.Sum(d => d.NetValue).ToString("N2")</span>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-top">
+                        @if (Model.Status == "Submitted")
+                        {
+                            <button class="po-btn po-btn-emerald w-100 py-3 mb-3" onclick="submitApprove()">
+                                <i class="fas fa-check-double"></i> اعتماد الطلب
+                            </button>
+                            <button class="po-btn po-btn-danger w-100 py-3 mb-3" onclick="submitReject()">
+                                <i class="fas fa-times-circle"></i> رفض الطلب
+                            </button>
+                        }
+                        else if (Model.Status == "Draft")
+                        {
+                            <button class="po-btn po-btn-primary w-100 py-3 mb-3" onclick="submitForApproval()">
+                                <i class="fas fa-paper-plane"></i> تقديم للاعتماد
+                            </button>
+                        }
+
+                        <button class="po-btn po-btn-ghost w-100" onclick="window.print()">
+                            <i class="fas fa-print"></i> طباعة الطلب
+                        </button>
+                    </div>
+
+                    @* Hidden Forms *@
+                    <form id="approveForm" action="@Url.Action("Approve", "PurchaseOrder", new { id = Model.PurchaseOrderId })" method="post" style="display:none;">
+                        @Html.AntiForgeryToken()
+                    </form>
+                    <form id="submitForApprovalForm" action="@Url.Action("SubmitForApproval", "PurchaseOrder", new { id = Model.PurchaseOrderId })" method="post" style="display:none;">
+                        @Html.AntiForgeryToken()
+                    </form>
+                    <form id="rejectForm" action="@Url.Action("Reject", "PurchaseOrder", new { id = Model.PurchaseOrderId })" method="post" style="display:none;">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="reason" id="rejectReasonInput" />
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="approveForm" action="@Url.Action("Approve", "PurchaseOrder", new { id = Model.PurchaseOrderId })" method="post" style="display:none;">
+    @Html.AntiForgeryToken()
+</form>
+
+<script>
+    function submitApprove() {
+        Swal.fire({
+            title: 'تأكيد الاعتماد',
+            text: "هل أنت متأكد من رغبتك في اعتماد هذا الطلب؟",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#10b981',
+            confirmButtonText: 'نعم، اعتمد الآن',
+            cancelButtonText: 'إلغاء'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('approveForm').submit();
+            }
+        });
+    }
+
+    function submitForApproval() {
+        Swal.fire({
+            title: 'تقديم للاعتماد',
+            text: "هل تريد إرسال هذا الطلب للمراجعة والاعتماد؟",
+            icon: 'info',
+            showCancelButton: true,
+            confirmButtonColor: '#3b82f6',
+            confirmButtonText: 'نعم، أرسل الآن',
+            cancelButtonText: 'إلغاء'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                document.getElementById('submitForApprovalForm').submit();
+            }
+        });
+    }
+
+    function submitReject() {
+        Swal.fire({
+            title: 'رفض الطلب',
+            text: "يرجى ذكر سبب الرفض:",
+            input: 'textarea',
+            inputPlaceholder: 'سبب الرفض...',
+            icon: 'error',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            confirmButtonText: 'رفض الطلب',
+            cancelButtonText: 'إلغاء'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                if (!result.value) {
+                    Swal.fire('خطأ', 'يجب إدخال سبب الرفض', 'error');
+                    return;
+                }
+                document.getElementById('rejectReasonInput').value = result.value;
+                document.getElementById('rejectForm').submit();
+            }
+        });
+    }
+</script>
+
+<style>
+    .border-start-luxury {
+        border-right: 4px solid var(--po-emerald) !important;
+    }
+    .bg-success-subtle { background: rgba(16, 185, 129, 0.1); }
+    .bg-warning-subtle { background: rgba(245, 158, 11, 0.1); }
+</style>

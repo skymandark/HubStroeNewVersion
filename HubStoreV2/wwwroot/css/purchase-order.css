@@ -1,0 +1,162 @@
+/* Modern HubStore Minimalist Theme - Purchase Order Request */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap');
+
+:root {
+    --po-primary: #1e293b;
+    /* Slate 800 */
+    --po-accent: #4f46e5;
+    /* Indigo 600 */
+    --po-bg: #f8fafc;
+    /* Slate 50 */
+    --po-border: #e2e8f0;
+    /* Slate 200 */
+    --po-text: #334155;
+    /* Slate 700 */
+    --po-text-light: #64748b;
+    /* Slate 500 */
+    --po-success: #10b981;
+    --po-danger: #ef4444;
+}
+
+body {
+    background-color: var(--po-bg);
+    color: var(--po-text);
+    font-family: 'Cairo', sans-serif;
+}
+
+.po-minimal-wrapper {
+    padding: 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Elegant Card System */
+.elegant-card {
+    background: #ffffff;
+    border: 1px solid var(--po-border);
+    border-radius: 12px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.02);
+    margin-bottom: 2rem;
+    overflow: hidden;
+}
+
+/* Solid Header */
+.solid-header {
+    background: var(--po-primary);
+    color: #ffffff;
+    padding: 1.5rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.solid-header h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+    color: #ffffff;
+}
+
+.solid-header p {
+    margin: 0.25rem 0 0;
+    font-size: 0.9rem;
+    opacity: 0.8;
+}
+
+/* Form Section */
+.form-section-clean {
+    padding: 2.5rem;
+}
+
+/* Grid & Data Customization */
+.dx-datagrid {
+    background: #ffffff !important;
+}
+
+.dx-datagrid-headers {
+    background: #f1f5f9 !important;
+    color: var(--po-primary) !important;
+    font-weight: 700 !important;
+}
+
+.dx-datagrid-rowsview .dx-row {
+    border-bottom: 1px solid var(--po-border) !important;
+}
+
+/* Buttons - Solid & Clean */
+.btn-po-solid {
+    background: var(--po-accent);
+    color: #fff;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.btn-po-solid:hover {
+    background: #4338ca;
+    color: #fff;
+}
+
+.btn-po-outline {
+    background: #fff;
+    color: var(--po-text);
+    border: 1px solid var(--po-border);
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.btn-po-outline:hover {
+    background: #f1f5f9;
+    border-color: var(--po-text-light);
+}
+
+/* Summary Box System */
+.summary-grid-clean {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    padding: 2rem 2.5rem;
+    background: #fcfcfd;
+    border-top: 1px solid var(--po-border);
+}
+
+.summary-box {
+    padding: 1.25rem;
+    border: 1px solid var(--po-border);
+    border-radius: 8px;
+    background: #fff;
+}
+
+.summary-box .label {
+    display: block;
+    color: var(--po-text-light);
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.summary-box .value {
+    display: block;
+    color: var(--po-primary);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.summary-box.featured {
+    border-color: var(--po-accent);
+    background: #f5f3ff;
+}
+
+.summary-box.featured .value {
+    color: var(--po-accent);
+    font-size: 1.75rem;
+}
+
+/* RTL Support */
+[dir="rtl"] .solid-header {
+    text-align: right;
+}

@@ -1,0 +1,124 @@
+D:\ProjectHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.csproj.AssemblyReference.cache
+D:\ProjectHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\ProjectHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.AssemblyInfoInputs.cache
+D:\ProjectHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.AssemblyInfo.cs
+D:\ProjectHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.csproj.CoreCompileInputs.cache
+D:\ProjectHubStore\NewHubStore\Core\bin\Debug\net8.0\Core.deps.json
+D:\ProjectHubStore\NewHubStore\Core\bin\Debug\net8.0\Core.dll
+D:\ProjectHubStore\NewHubStore\Core\bin\Debug\net8.0\Core.pdb
+D:\ProjectHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.dll
+D:\ProjectHubStore\NewHubStore\Core\obj\Debug\net8.0\refint\Core.dll
+D:\ProjectHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.pdb
+D:\ProjectHubStore\NewHubStore\Core\obj\Debug\net8.0\ref\Core.dll
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\bin\Debug\net8.0\Core.deps.json
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\bin\Debug\net8.0\Core.dll
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\bin\Debug\net8.0\Core.pdb
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.csproj.AssemblyReference.cache
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.AssemblyInfoInputs.cache
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.AssemblyInfo.cs
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.csproj.CoreCompileInputs.cache
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.dll
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\obj\Debug\net8.0\refint\Core.dll
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\obj\Debug\net8.0\Core.pdb
+D:\ProjectHubStore\NewHubStore\NewHubStore\Core\obj\Debug\net8.0\ref\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\bin\Debug\net8.0\Core.deps.json
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\bin\Debug\net8.0\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\bin\Debug\net8.0\Core.pdb
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.csproj.AssemblyReference.cache
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.AssemblyInfoInputs.cache
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.AssemblyInfo.cs
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.csproj.CoreCompileInputs.cache
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.sourcelink.json
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\refint\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.pdb
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\ref\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\bin\Debug\net8.0\Core.deps.json
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\bin\Debug\net8.0\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\bin\Debug\net8.0\Core.pdb
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.csproj.AssemblyReference.cache
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.AssemblyInfoInputs.cache
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.AssemblyInfo.cs
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.csproj.CoreCompileInputs.cache
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.sourcelink.json
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\refint\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.pdb
+C:\Users\Ab.abdelsattar\source\repos\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\ref\Core.dll
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\bin\Debug\net8.0\Core.deps.json
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\bin\Debug\net8.0\Core.dll
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\bin\Debug\net8.0\Core.pdb
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.csproj.AssemblyReference.cache
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.AssemblyInfoInputs.cache
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.AssemblyInfo.cs
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.csproj.CoreCompileInputs.cache
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.sourcelink.json
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.dll
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\refint\Core.dll
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\Core.pdb
+g:\HubStoreV2\HubStoreV2\NewHubStore\Core\obj\Debug\net8.0\ref\Core.dll
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\bin\Debug\net8.0\Core.deps.json
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\bin\Debug\net8.0\Core.dll
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\bin\Debug\net8.0\Core.pdb
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\obj\Debug\net8.0\Core.csproj.AssemblyReference.cache
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\obj\Debug\net8.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\obj\Debug\net8.0\Core.AssemblyInfoInputs.cache
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\obj\Debug\net8.0\Core.AssemblyInfo.cs
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\obj\Debug\net8.0\Core.csproj.CoreCompileInputs.cache
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\obj\Debug\net8.0\Core.sourcelink.json
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\obj\Debug\net8.0\Core.dll
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\obj\Debug\net8.0\refint\Core.dll
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\obj\Debug\net8.0\Core.pdb
+C:\Users\Ab.abdelsattar\Source\Repos\HubStoreV2\Core\obj\Debug\net8.0\ref\Core.dll
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\bin\Debug\net8.0\Core.deps.json
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\bin\Debug\net8.0\Core.dll
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\bin\Debug\net8.0\Core.pdb
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\obj\Debug\net8.0\Core.csproj.AssemblyReference.cache
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\obj\Debug\net8.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\obj\Debug\net8.0\Core.AssemblyInfoInputs.cache
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\obj\Debug\net8.0\Core.AssemblyInfo.cs
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\obj\Debug\net8.0\Core.csproj.CoreCompileInputs.cache
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\obj\Debug\net8.0\Core.dll
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\obj\Debug\net8.0\refint\Core.dll
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\obj\Debug\net8.0\Core.pdb
+c:\Users\Ab.abdelsattar\source\repos\HubStoreV2-main (2)\HubStoreV2-main\Core\obj\Debug\net8.0\ref\Core.dll
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\bin\Debug\net8.0\Core.deps.json
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\bin\Debug\net8.0\Core.dll
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\bin\Debug\net8.0\Core.pdb
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.csproj.AssemblyReference.cache
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.AssemblyInfoInputs.cache
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.AssemblyInfo.cs
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.csproj.CoreCompileInputs.cache
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.dll
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\refint\Core.dll
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.pdb
+C:\Users\codeb\Downloads\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\ref\Core.dll
+e:\HubStore2-main\HubStore2-main\Core\bin\Debug\net8.0\Core.deps.json
+e:\HubStore2-main\HubStore2-main\Core\bin\Debug\net8.0\Core.dll
+e:\HubStore2-main\HubStore2-main\Core\bin\Debug\net8.0\Core.pdb
+e:\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.csproj.AssemblyReference.cache
+e:\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+e:\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.AssemblyInfoInputs.cache
+e:\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.AssemblyInfo.cs
+e:\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.csproj.CoreCompileInputs.cache
+e:\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.dll
+e:\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\refint\Core.dll
+e:\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.pdb
+e:\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\ref\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\bin\Debug\net8.0\Core.deps.json
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\bin\Debug\net8.0\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\bin\Debug\net8.0\Core.pdb
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.csproj.AssemblyReference.cache
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.AssemblyInfoInputs.cache
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.AssemblyInfo.cs
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.csproj.CoreCompileInputs.cache
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\refint\Core.dll
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\Core.pdb
+C:\Users\Ab.abdelsattar\source\repos\HubStore2-main\HubStore2-main\Core\obj\Debug\net8.0\ref\Core.dll

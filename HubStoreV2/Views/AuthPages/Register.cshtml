@@ -1,0 +1,284 @@
+@{
+    ViewData["Title"] = "إنشاء حساب جديد";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - HubStore ERP</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/auth.css" />
+    <style>
+        .register-form-container {
+            max-width: 550px !important;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @@media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        <!-- Dashboard Illustration Panel -->
+        <div class="auth-side">
+            <div class="floating-bubbles">
+                <div class="bubble" style="width: 400px; height: 400px; bottom: -150px; left: -150px;"></div>
+                <div class="bubble" style="width: 250px; height: 250px; top: 5%; right: -80px;"></div>
+            </div>
+            
+            <div class="auth-side-content">
+                <div class="auth-side-logo">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h1 class="auth-side-title">انضم إلينا</h1>
+                <p class="auth-side-text">ابدأ رحلتك في إدارة مواردك باحترافية. أنشئ حساباً جديداً وتمتع بكل المميزات التي يوفرها نظام HubStore لمشروعك.</p>
+            </div>
+        </div>
+
+        <!-- Register Form Panel -->
+        <div class="auth-form-panel">
+            <div class="form-container register-form-container">
+                <div class="auth-header text-center text-lg-start">
+                    <h2>إنشاء حساب جديد</h2>
+                    <p>يرجى ملء البيانات التالية للانضمام إلى المنصة.</p>
+                </div>
+
+                <div id="alertContainer"></div>
+
+                <form id="registerForm">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="email">البريد الإلكتروني <span class="text-danger">*</span></label>
+                            <div class="input-container">
+                                <input type="email" id="email" class="form-control" placeholder="example@domain.com" required autofocus>
+                                <i class="fas fa-envelope input-icon"></i>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="userName">اسم المستخدم</label>
+                            <div class="input-container">
+                                <input type="text" id="userName" class="form-control" placeholder="اختياري">
+                                <i class="fas fa-user input-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="password">كلمة المرور <span class="text-danger">*</span></label>
+                            <div class="input-container">
+                                <input type="password" id="password" class="form-control" placeholder="••••••••" required>
+                                <i class="fas fa-lock input-icon"></i>
+                                <i class="fas fa-eye password-toggle-icon" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #94a3b8;" id="togglePassword" onclick="togglePasswordVisibility('password')"></i>
+                            </div>
+                            <div class="progress mt-2" style="height: 6px; border-radius: 3px; background-color: #e2e8f0;">
+                                <div id="passwordStrength" class="progress-bar" style="width: 0%; border-radius: 3px;"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="confirmPassword">تأكيد كلمة المرور <span class="text-danger">*</span></label>
+                            <div class="input-container">
+                                <input type="password" id="confirmPassword" class="form-control" placeholder="••••••••" required>
+                                <i class="fas fa-lock input-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phoneNumber">رقم الهاتف</label>
+                            <div class="input-container">
+                                <input type="tel" id="phoneNumber" class="form-control" placeholder="05xxxxxxxx">
+                                <i class="fas fa-phone input-icon"></i>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="employeeId">رقم الموظف</label>
+                            <div class="input-container">
+                                <input type="number" id="employeeId" class="form-control" placeholder="اختياري">
+                                <i class="fas fa-id-badge input-icon"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row align-items-center mb-3">
+                        <div class="col-md-6 form-group mb-md-0">
+                            <label for="pinCode">رمز PIN (للدخول السريع)</label>
+                            <div class="input-container">
+                                <input type="password" id="pinCode" class="form-control" placeholder="4 أرقام" maxlength="4">
+                                <i class="fas fa-key input-icon"></i>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 pt-md-4">
+                            <div class="checkbox-premium-container">
+                                <input type="checkbox" id="isAdmin" class="custom-premium-checkbox">
+                                <label for="isAdmin" class="checkbox-label">مسؤول نظام</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary mt-4">
+                        <span id="registerButtonText">إنشاء الحساب الآن</span>
+                        <i class="fas fa-user-check" id="registerIcon"></i>
+                        <span class="spinner-border spinner-border-sm" id="registerSpinner" style="display: none;"></span>
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>لديك حساب بالفعل؟ <a href="/AuthPages/Login">تسجيل الدخول</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#registerForm').on('submit', function(e) {
+                e.preventDefault();
+                register();
+            });
+
+            $('#password').on('input', function() {
+                checkPasswordStrength($(this).val());
+            });
+
+            $('#pinCode, #phoneNumber').on('input', function() {
+                this.value = this.value.replace(/[^0-9]/g, '');
+            });
+
+            $('#confirmPassword').on('input', function() {
+                const password = $('#password').val();
+                const confirmPassword = $(this).val();
+                if (confirmPassword && password !== confirmPassword) {
+                    $(this).css('border-color', '#ef4444');
+                } else {
+                    $(this).css('border-color', '#e2e8f0');
+                }
+            });
+        });
+
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const toggleIcon = document.getElementById('togglePassword');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+
+        function checkPasswordStrength(password) {
+            const strengthBar = $('#passwordStrength');
+            let strength = 0;
+
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/[0-9]/)) strength++;
+            if (password.match(/[^a-zA-Z0-9]/)) strength++;
+
+            strengthBar.removeClass('bg-danger bg-warning bg-success');
+
+            if (password.length === 0) {
+                strengthBar.css('width', '0%');
+            } else if (strength <= 1) {
+                strengthBar.addClass('bg-danger').css('width', '33%');
+            } else if (strength <= 3) {
+                strengthBar.addClass('bg-warning').css('width', '66%');
+            } else {
+                strengthBar.addClass('bg-success').css('width', '100%');
+            }
+        }
+
+        async function register() {
+            const email = $('#email').val().trim();
+            const userName = $('#userName').val().trim() || email;
+            const password = $('#password').val();
+            const confirmPassword = $('#confirmPassword').val();
+            const phoneNumber = $('#phoneNumber').val().trim();
+            const employeeId = $('#employeeId').val() ? parseInt($('#employeeId').val()) : null;
+            const pinCode = $('#pinCode').val().trim();
+            const isAdmin = $('#isAdmin').is(':checked');
+
+            if (!email || !password || !confirmPassword) {
+                showAlert('الرجاء إدخال جميع الحقول المطلوبة', 'danger');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showAlert('كلمات المرور غير متطابقة', 'danger');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'danger');
+                return;
+            }
+
+            setLoading(true);
+
+            try {
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, userName, password, confirmPassword, phoneNumber, employeeId, pinCode, isAdmin })
+                });
+
+                const result = await response.json();
+
+                if (response.ok && result.succeeded) {
+                    showAlert('تم إنشاء الحساب بنجاح! جاري تحويلك للموقع...', 'success');
+                    setTimeout(() => window.location.href = '/AuthPages/Login', 1500);
+                } else {
+                    const errorMessage = result.errors && result.errors.length > 0 
+                        ? result.errors.join(', ') 
+                        : result.message || 'فشل إنشاء الحساب';
+                    showAlert(errorMessage, 'danger');
+                }
+            } catch (error) {
+                showAlert('حدث خطأ في الاتصال', 'danger');
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function setLoading(isLoading) {
+            $('#registerSpinner').toggle(isLoading);
+            $('#registerIcon').toggle(!isLoading);
+            $('#registerForm button').prop('disabled', isLoading);
+        }
+
+        function showAlert(message, type) {
+            const alertHtml = `
+                <div class="alert alert-${type} d-flex align-items-center" style="border-radius: 12px; font-weight: 600;">
+                    <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'} me-2 ml-2"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            $('#alertContainer').html(alertHtml);
+            setTimeout(() => $('.alert').fadeOut(300), 4000);
+        }
+    </script>
+</body>
+</html>
